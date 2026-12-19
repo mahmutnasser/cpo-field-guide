@@ -2,72 +2,97 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
 <title>Rep coach</title>
-<meta name="description" content="Point your phone camera at yourself while you train. The page tracks 33 body points, counts every rep and gives each one a form score out of 100 for squats, push-ups, pull-ups and curls.">
+<meta name="description" content="Point your phone camera at yourself while you train. Rep coach tracks 33 body points, counts every rep and scores your form out of 100 for squats, push-ups, pull-ups and curls, with an Arabic coaching explanation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#e9eaec;--card:#f6f6f7;--ink:#0b0b0c;--mute:#5d6067;--line:#cfd1d5;--acc:#ff4f00;--bad:#e5302a}
-@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1d1e21;--ink:#f1f1f2;--mute:#9a9da4;--line:#2e3035}}
+:root{color-scheme:light dark;--bg:#f3f4f6;--s1:#ffffff;--s2:#f7f8fa;--ink:#16181c;--mute:#6b7280;--line:#e4e6ea;--acc:#ff6a2b;--acc2:#ffe9df;--good:#22a06b;--mid:#e2962b;--bad:#e5484d;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1113;--s1:#171a1e;--s2:#1e2227;--ink:#eceef1;--mute:#9aa1ab;--line:#2a2f36;--acc2:#3a2216;--shadow:none}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
-button,select,label.btn{-webkit-tap-highlight-color:transparent;font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,select,label.btn{-webkit-tap-highlight-color:transparent;font:inherit;font-size:15px;font-weight:500;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--ink);padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s,transform .1s}
+button:active,label.btn:active{transform:scale(.98)}
 button:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-button[disabled]{opacity:.45;cursor:default}
-.wrap{max-width:1240px;margin:0 auto;padding:16px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button[disabled]{opacity:.4;cursor:default}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.ar{font-family:"IBM Plex Sans Arabic",Geist,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:12px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
-header p{margin:0;color:var(--mute);font-size:15px}
-.ex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.ex button{flex:1 1 120px;justify-content:center;font-weight:500}
-.ex button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tip{color:var(--mute);font-size:14px;margin:-4px 0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mk{width:42px;height:42px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}
+.brand h1{font-size:clamp(24px,4vw,32px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--s2);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.seg button{border:0;background:transparent;min-height:42px;border-radius:10px;padding:0 6px;color:var(--mute);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--s1);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tip{display:flex;gap:8px;align-items:flex-start;color:var(--mute);font-size:14px;margin:0 2px 14px}
+.tip svg{width:16px;height:16px;margin-top:3px}
 </style>
 <div class="wrap">
-<header>
-  <h1>Rep coach</h1>
-  <p>33-point body tracking · every rep scored out of 100 · runs on your phone</p>
+<header class="top">
+  <div class="brand">
+    <div class="mk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2" fill="#fff" stroke="none"/><path d="M12 8v6M12 9.5l-4.5 3M12 9.5l4.5 3M12 14l-3 6M12 14l3 6"/></svg></div>
+    <div><h1>Rep coach</h1><p>Every rep counted and scored out of 100</p></div>
+  </div>
+  <button id="arTop" class="ar" title="شرح النتائج بالعربية" aria-label="شرح النتائج بالعربية"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>شرح</button>
 </header>
-<div class="ex" id="exBar" role="group" aria-label="Exercise">
+
+<div class="seg" id="exBar" role="group" aria-label="Exercise">
   <button data-ex="squat" aria-pressed="true">Squat</button>
   <button data-ex="pushup" aria-pressed="false">Push-up</button>
   <button data-ex="pullup" aria-pressed="false">Pull-up</button>
-  <button data-ex="curl" aria-pressed="false">Bicep curl</button>
+  <button data-ex="curl" aria-pressed="false">Curl</button>
 </div>
-<p class="tip" id="tip">Film from the side, whole body in frame, phone at hip height about 2–3 m away.</p>
+<p class="tip"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="tip">Film from the side, whole body in frame, phone at hip height about 2–3 m away.</span></p>
 
 <style>
-.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:78vh;width:100%;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#0b0c0e;border-radius:20px;overflow:hidden;aspect-ratio:16/9;max-height:76vh;width:100%;margin:0 auto}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .stage.mirror video,.stage.mirror canvas{transform:scaleX(-1)}
-.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
-.hud .n{font-size:clamp(56px,11vw,110px);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
-.hud small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:4px}
-.hud .s{text-align:right}
-.hud .s b{font-size:clamp(36px,7vw,64px);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
-.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:8px 14px;border-radius:999px;font-size:15px;max-width:92%;text-align:center}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fff}
+.glass{background:rgba(12,13,15,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:8px 14px}
+.cnt .n{font-size:clamp(44px,9vw,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.cnt small,.rg small{display:block;font-size:12px;color:rgba(255,255,255,.75);font-weight:500}
+.rg{display:flex;align-items:center;gap:10px}
+.ring{position:relative;width:clamp(56px,10vw,74px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .trk{stroke:rgba(255,255,255,.18)}
+.ring .val{stroke:var(--good);stroke-linecap:round;stroke-dasharray:169.6;stroke-dashoffset:169.6;transition:stroke-dashoffset .5s,stroke .3s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(18px,3.4vw,24px);font-weight:800;font-variant-numeric:tabular-nums}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:#fff;font-size:14px;max-width:92%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint:empty{display:none}
-.flash{position:absolute;inset:0;border:6px solid var(--acc);border-radius:16px;opacity:0;pointer-events:none;transition:opacity .5s}
+.flash{position:absolute;inset:0;border:5px solid var(--good);border-radius:20px;opacity:0;pointer-events:none;transition:opacity .6s}
 .flash.on{opacity:1;transition:none}
-.start{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 40%,#2a2b2f,#000);padding:16px}
-.start p{margin:0;max-width:34ch;color:#c9cbd0}
-.start .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.start svg{margin:0 auto}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.ctl .sp{flex:1}
-#status{font-size:14px;color:var(--mute);margin-top:8px;min-height:21px}
+.start{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 30%,#23262b,#0b0c0e);padding:20px}
+.start h2{margin:0;font-size:clamp(20px,3.4vw,26px);font-weight:700}
+.start p{margin:0 auto;max-width:36ch;color:#b8bdc6;font-size:15px}
+.start .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
+.start label.btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.18)}
+.bar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools button,.tools select{flex:1 1 0;padding:0 10px;font-size:14px}
+.tools select{flex:1.6 1 0;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+.tools .lab{display:none}
+@media(min-width:520px){.tools .lab{display:inline}}
+#status{font-size:14px;color:var(--mute);margin:10px 2px 0;min-height:21px}
 #status.err{color:var(--bad)}
 </style>
 <div class="grid">
@@ -76,96 +101,142 @@ header p{margin:0;color:var(--mute);font-size:15px}
     <video id="video" playsinline muted></video>
     <canvas id="overlay"></canvas>
     <div class="hud" aria-live="polite">
-      <div><div class="n" id="count">0</div><small>reps</small></div>
-      <div class="s"><b id="lastScore">–</b><small>last rep / 100</small></div>
+      <div class="glass cnt"><div class="n" id="count">0</div><small>reps</small></div>
+      <div class="glass rg">
+        <div><small>last rep</small><small id="lastWord" style="color:#fff;font-size:13px;font-weight:600">—</small></div>
+        <div class="ring"><svg viewBox="0 0 64 64"><circle class="trk" cx="32" cy="32" r="27"/><circle class="val" id="ringVal" cx="32" cy="32" r="27"/></svg><b id="lastScore">–</b></div>
+      </div>
     </div>
-    <div class="hint" id="hint"></div>
+    <div class="hint glass" id="hint"></div>
     <div class="flash" id="flash"></div>
     <div class="start" id="startCard">
-      <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
-        <path d="M60 30 L60 64 M60 40 L40 56 L34 74 M60 40 L80 56 L86 74 M60 64 L46 86 L44 108 M60 64 L74 86 L76 108"/>
-        <g fill="#fff" stroke="none"><circle cx="60" cy="20" r="8"/><circle cx="60" cy="40" r="4"/><circle cx="40" cy="56" r="4"/><circle cx="80" cy="56" r="4"/><circle cx="34" cy="74" r="4"/><circle cx="86" cy="74" r="4"/><circle cx="46" cy="86" r="4"/><circle cx="74" cy="86" r="4"/><circle cx="44" cy="108" r="4"/><circle cx="76" cy="108" r="4"/></g>
-        <circle cx="60" cy="64" r="5" fill="#ff4f00" stroke="none"/>
-      </svg>
-      <p>Prop your phone up, pick an exercise, then start the camera — or analyse a video you already filmed.</p>
+      <h2>Ready when you are</h2>
+      <p>Pick an exercise, prop your phone up and start the camera — or analyse a video you already filmed.</p>
       <div class="row">
-        <button class="go" id="camBtn2">Start camera</button>
-        <label class="btn" style="background:#2a2b2f;color:#fff;border-color:#3a3b40">Analyse a video<input type="file" accept="video/*" id="file2" hidden></label>
+        <button class="go" id="camBtn2"><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg>Start camera</button>
+        <label class="btn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Analyse a video<input type="file" accept="video/*" id="file2" hidden></label>
       </div>
     </div>
   </div>
-  <div class="ctl">
-    <button class="go" id="camBtn">Start camera</button>
-    <button id="flipBtn" disabled>Flip camera</button>
-    <label class="btn">Video file<input type="file" accept="video/*" id="file" hidden></label>
-    <select id="speed" aria-label="Video speed"><option value="1">1× speed</option><option value="0.5" selected>0.5× (more accurate)</option></select>
-    <span class="sp"></span>
-    <button id="voiceBtn" aria-pressed="true">Voice: on</button>
-    <button id="fsBtn">Full screen</button>
-    <button id="resetBtn">Reset</button>
+  <div class="bar">
+    <button class="go" id="camBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg><span id="camLab">Start camera</span></button>
+    <label class="btn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Video<input type="file" accept="video/*" id="file" hidden></label>
+  </div>
+  <div class="tools">
+    <button id="flipBtn" disabled title="Flip camera" aria-label="Flip camera"><svg class="i" viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg><span class="lab">Flip</span></button>
+    <select id="speed" aria-label="Video speed"><option value="1">1× speed</option><option value="0.5" selected>0.5× speed</option></select>
+    <button id="voiceBtn" aria-pressed="true" title="Voice" aria-label="Voice"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="voiceWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="lab" id="voiceLab">Voice on</span></button>
+    <button id="fsBtn" title="Full screen" aria-label="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lab">Full</span></button>
+    <button id="resetBtn" title="Reset" aria-label="Reset session"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2L4 8"/><path d="M4 3v5h5"/></svg><span class="lab">Reset</span></button>
   </div>
   <div id="status" role="status"></div>
 </section>
 
 <style>
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px}
-.panel h2{font-size:15px;font-weight:700;margin:0 0 8px}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.chip{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px;color:var(--mute)}
-.chip b{display:block;font-size:24px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
-.chip i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
-.chip i span{display:block;height:100%;background:var(--ink)}
-.chip.mid b{color:var(--acc)}.chip.mid i span{background:var(--acc)}
-.chip.low b{color:var(--bad)}.chip.low i span{background:var(--bad)}
-.chip.cur{border-color:var(--acc);border-width:2px}
-#graph{width:100%;height:150px;display:block}
+.panel{padding:18px;display:grid;gap:18px}
+.panel h3{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 10px;letter-spacing:.01em}
+.fb{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
+.fb i{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.fb p{margin:0;font-size:16px;font-weight:600}
+.fb.good i{background:var(--good)}.fb.mid i{background:var(--mid)}.fb.bad i{background:var(--bad)}
 .live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.live div{font-size:13px;color:var(--mute)}
-.live b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
-#feedback{font-size:17px;font-weight:500;margin:0;min-height:26px}
-#feedback.warn{color:var(--acc)}
+.live div{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--mute)}
+.live b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:12px;color:var(--mute);background:var(--s1)}
+.chip b{display:block;font-size:22px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
+.chip i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.chip i span{display:block;height:100%;border-radius:2px;background:var(--good)}
+.chip.mid b{color:var(--mid)}.chip.mid i span{background:var(--mid)}
+.chip.low b{color:var(--bad)}.chip.low i span{background:var(--bad)}
+.chip.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+#graph{width:100%;height:150px;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;border-top:2px dashed var(--mute);vertical-align:middle;margin-right:6px;opacity:.6}
 </style>
-<aside class="panel">
+<aside class="card panel">
+  <div class="fb" id="fbBox"><i></i><p id="feedback">Waiting for your first rep.</p></div>
+  <div><h3>Live</h3><div class="live" id="live"><div>—<b>–</b></div><div>—<b>–</b></div><div>—<b>–</b></div></div></div>
+  <div><h3>Last reps</h3><div class="chips" id="chips"></div></div>
   <div>
-    <h2>Last reps</h2>
-    <div class="chips" id="chips"></div>
-  </div>
-  <div>
-    <h2 id="graphTitle">Knee angle, last 10 s</h2>
+    <h3 id="graphTitle">Knee angle · last 10 s</h3>
     <canvas id="graph"></canvas>
+    <div class="legend"><span id="lgTop">top 160°</span><span id="lgRep">counts below 110°</span></div>
   </div>
-  <div class="live" id="live"></div>
-  <p id="feedback">Waiting for your first rep.</p>
 </aside>
 </div>
 
 <style>
-.res{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.res .top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-bottom:10px}
-.res h2{font-size:22px;margin:0;font-weight:800}
-.res .k{color:var(--mute);font-size:15px}
-.res .k b{color:var(--ink);font-size:20px}
-.res .sp{flex:1}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:500;color:var(--mute);font-size:13px}
-td.sc{font-weight:800;font-variant-numeric:tabular-nums}
-.empty{color:var(--mute);margin:0}
-footer{color:var(--mute);font-size:13px;margin:20px 0 8px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.res{margin-top:16px;padding:18px}
+.res .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.res h2{font-size:22px;margin:0;font-weight:800;letter-spacing:-.01em}
+.res .act{display:flex;gap:8px;flex-wrap:wrap}
+button.arb{background:var(--acc2);border-color:transparent;color:var(--acc);font-weight:600}
+@media (prefers-color-scheme:dark){button.arb{color:#ffb48f}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats div{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:28px;color:var(--ink);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.list{display:grid;gap:8px}
+.rep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px}
+.rep .sc{grid-row:span 2;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;background:var(--good);font-variant-numeric:tabular-nums}
+.rep .sc.mid{background:var(--mid)}.rep .sc.low{background:var(--bad)}
+.rep .t{font-weight:600;font-size:15px}
+.rep .m{color:var(--mute);font-size:13px}
+.rep .d{color:var(--mute);font-size:13px;text-align:right}
+.rep .f{grid-column:2/4;font-size:14px}
+.rep .f.ok{color:var(--good)}
+.empty{color:var(--mute);margin:0;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+footer{color:var(--mute);font-size:13px;margin:20px 2px 8px}
 </style>
-<section class="res">
-  <div class="top">
+<section class="card res">
+  <div class="hd">
     <h2>This session</h2>
-    <span class="k">Reps <b id="sumReps">0</b></span>
-    <span class="k">Average <b id="sumAvg">–</b></span>
-    <span class="k">Best <b id="sumBest">–</b></span>
-    <span class="sp"></span>
-    <button id="copyBtn">Copy results</button>
+    <div class="act">
+      <button class="arb ar" id="arBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>اشرح النتائج بالعربية</button>
+      <button id="copyBtn"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy</span></button>
+    </div>
   </div>
-  <div id="table"><p class="empty">Reps you do show up here with their score and what to fix.</p></div>
+  <div class="stats"><div>Reps<b id="sumReps">0</b></div><div>Average<b id="sumAvg">–</b></div><div>Best<b id="sumBest">–</b></div></div>
+  <div class="list" id="table"><p class="empty">Your reps show up here with their score and what to fix.</p></div>
 </section>
-<footer>Everything runs in your browser: the video never leaves your device. Scores are a training aid from 2D tracking, not a coach's judgement — a clear side or front view gives the best results.</footer>
+<footer>Everything runs in your browser: the video never leaves your device. Scores come from 2D tracking and are a training aid, not a coach's judgement.</footer>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;justify-items:center}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sp{position:relative;width:min(760px,100%);max-height:88vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--s1);border-radius:22px 22px 0 0;border:1px solid var(--line);box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:up .25s ease-out}
+@media(min-width:760px){.sheet{align-items:center}.sp{border-radius:22px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sp header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sp header h2{margin:0;font-size:20px;font-weight:700}
+.sp header button{min-height:40px;width:40px;padding:0;border-radius:50%}
+.sp .body{overflow:auto;padding:6px 20px 20px;font-size:17px;line-height:1.9}
+.sp .body h3{font-size:17px;margin:20px 0 6px;color:var(--acc)}
+@media (prefers-color-scheme:dark){.sp .body h3{color:#ffb48f}}
+.sp .body p{margin:6px 0}
+.sp .body ul{margin:6px 0;padding-inline-start:20px}
+.sp .body li{margin:4px 0}
+.sp .body .box{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}
+.sp .body .coach{border-inline-start:4px solid var(--mid)}
+.sp .body .coach.bad{border-inline-start-color:var(--bad)}
+.sp .body .coach.good{border-inline-start-color:var(--good)}
+.sp .body dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:6px 0}
+.sp .body dt{font-weight:700}
+.sp .body dd{margin:0}
+.sp .body dt:nth-of-type(1){color:var(--bad)}.sp .body dt:nth-of-type(2){color:var(--good)}
+@media(max-width:560px){.sp .body dl{grid-template-columns:minmax(0,1fr)}.sp .body dt{margin-top:8px}}
+.sp .body small{color:var(--mute);font-size:14px}
+.sp footer{display:flex;gap:8px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin:0}
+.sp footer button{flex:1}
+</style>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="scrim" data-close></div>
+  <div class="sp ar" dir="rtl" lang="ar">
+    <header><h2 id="sheetTitle">شرح النتائج والنصائح</h2><button data-close aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="body" id="arBody"></div>
+    <footer><button class="go" id="arSpeak"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span id="arSpeakLab">استمع</span></button><button id="arCopy"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>نسخ الشرح</span></button></footer>
+  </div>
 </div>
 
 <script type="module">
@@ -179,7 +250,7 @@ const $ = id => document.getElementById(id);
 const video = $("video"), cv = $("overlay"), ctx = cv.getContext("2d"), stage = $("stage");
 const gcv = $("graph"), g = gcv.getContext("2d");
 
-/* ---------- geometry helpers ---------- */
+/* ---------- geometry ---------- */
 const ang = (a, b, c) => {
   const x1 = a.x - b.x, y1 = a.y - b.y, x2 = c.x - b.x, y2 = c.y - b.y;
   const d = Math.hypot(x1, y1) * Math.hypot(x2, y2) || 1;
@@ -197,40 +268,49 @@ const fromVert = (a, b) => Math.atan2(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) 
 const pts = (v, good, bad) => Math.round(100 * Math.max(0, Math.min(1, (v - bad) / (good - bad))));
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, v: Math.min(a.v, b.v) });
 const r0 = Math.round;
+const deg = v => r0(v) + "°";
 
-/* ---------- exercises ---------- */
-/* frame(P) -> {ok, sig, j:[a,b,c], ...} ; sig is the main joint angle.
-   rest: angle at the start/end position; active: angle that counts as a real rep; partial: went part-way. */
+/* ---------- exercises ----------
+   frame(P) -> {ok, sig, j:[a,b,c], ...}: sig is the main joint angle.
+   rest: angle at the start/end position; active: angle that counts as a real rep; partial: went part-way.
+   parts(F, c) -> scored components; each has its weight, thresholds and Arabic coaching. */
 const EX = {
   squat: {
-    name: "Squat", sigName: "Knee angle", rest: 160, active: 110, partial: 140,
+    name: "Squat", ar: "السكوات (القرفصاء)", sigName: "Knee angle", sigAr: "زاوية الركبة", rest: 160, active: 110, partial: 140,
     tip: "Film from the side, whole body in frame, phone at hip height about 2–3 m away.",
     partialNote: "Half rep — sit lower, hips down to knee level",
+    partialAr: { err: "نزلتَ جزءًا من الحركة فقط ولم تصل إلى العمق المطلوب، لذلك لم يُحتسب التكرار.", fix: "انزل حتى يصبح فخذك موازيًا للأرض تقريبًا (زاوية الركبة نحو 90°).", why: "التكرار الجزئي يعمل على عضلات الفخذ الأمامية أكثر ويُهمل عضلات المؤخرة والفخذ الخلفية، فتقلّ فائدة التمرين.", cue: "تخيّل أنك تجلس على كرسي منخفض خلفك." },
     frame(P) {
       const s = pick(P, [11, 23, 25, 27], [12, 24, 26, 28]);
       if (vis(P, s) < .5) return { ok: false, hint: "Stand side-on with your whole body in view" };
       const [sh, hip, kn, an] = s.map(i => P[i]);
       return { ok: true, sig: ang(hip, kn, an), torso: fromVert(sh, hip), hipA: ang(sh, hip, kn), j: [s[1], s[2], s[3]] };
     },
-    live: f => [["Knee", r0(f.sig) + "°"], ["Torso lean", r0(f.torso) + "°"], ["Hip", r0(f.hipA) + "°"]],
-    score(F, c) {
+    live: f => [["Knee", deg(f.sig)], ["Torso lean", deg(f.torso)], ["Hip", deg(f.hipA)]],
+    parts(F, c) {
       const minK = Math.min(...F.map(f => f.sig));
-      const deep = F.filter(f => f.sig < minK + 25);
-      const lean = Math.max(...deep.map(f => f.torso));
-      const d = pts(minK, 90, 130), t = pts(lean, 40, 65), l = pts(c.restMax, 168, 150);
-      const notes = [];
-      if (d < 75) notes.push("Go deeper — hips to knee level");
-      if (t < 75) notes.push("Keep your chest up, less forward lean");
-      if (l < 75) notes.push("Stand all the way up between reps");
-      const fast = c.dur < 1;
-      if (fast) notes.push("Slow down — control the way down");
-      return { score: Math.max(0, r0(.55 * d + .3 * t + .15 * l) - (fast ? 10 : 0)), notes, key: `${r0(minK)}° knee · ${r0(lean)}° lean` };
-    }
+      const lean = Math.max(...F.filter(f => f.sig < minK + 25).map(f => f.torso));
+      return [
+        { id: "depth", ar: "العمق", w: .55, v: minK, show: deg(minK), pts: pts(minK, 90, 130), rule: "الدرجة كاملة عند 90° أو أقل، وتنخفض تدريجيًا حتى الصفر عند 130°",
+          en: "Go deeper — hips to knee level",
+          coach: { err: "لم تنزل بما يكفي؛ بقيت زاوية الركبة أكبر من 90° في أسفل الحركة.", fix: "انزل حتى يصل الورك إلى مستوى الركبة أو أدنى قليلًا، مع إبقاء الكعبين على الأرض.", why: "النزول القليل يحمّل الركبتين ويُقلّل عمل عضلات المؤخرة والفخذ الخلفية، فتفقد جزءًا كبيرًا من فائدة التمرين.", cue: "ادفع وركك إلى الخلف ثم إلى الأسفل كأنك تجلس على كرسي." } },
+        { id: "lean", ar: "ميل الجذع", w: .3, v: lean, show: deg(lean), pts: pts(lean, 40, 65), rule: "الدرجة كاملة حتى 40° من الميل، وتصل إلى الصفر عند 65°",
+          en: "Keep your chest up, less forward lean",
+          coach: { err: "مال جذعك إلى الأمام أكثر من اللازم في أسفل الحركة.", fix: "ارفع صدرك وانظر أمامك، وشدّ عضلات البطن قبل النزول، ووزّع الوزن على منتصف القدم.", why: "الميل الزائد ينقل الضغط إلى أسفل الظهر (الفقرات القطنية)، ومع الأوزان الثقيلة أو التكرار الكثير يزيد ذلك احتمال الإجهاد والألم.", cue: "صدرٌ مرفوع وظهرٌ مستقيم كأن على صدرك شعارًا يجب أن يراه من أمامك." } },
+        { id: "lock", ar: "الوقوف الكامل", w: .15, v: c.restMax, show: deg(c.restMax), pts: pts(c.restMax, 168, 150), rule: "الدرجة كاملة عند فرد الركبة إلى 168° أو أكثر بين التكرارات",
+          en: "Stand all the way up between reps",
+          coach: { err: "لم تقف بشكل كامل بين التكرارات.", fix: "افرد ركبتيك ووركك تمامًا في أعلى كل تكرار، وشدّ عضلات المؤخرة في الأعلى.", why: "عدم الوقوف الكامل يُبقي العضلات تحت شدّ مستمر بشكل غير مقصود ويُقصّر مدى الحركة، فيقلّ التحكّم ويزداد التعب على الركبتين.", cue: "قف شامخًا لثانية قبل التكرار التالي." } }
+      ];
+    },
+    penalty: c => c.dur < 1 ? { pts: 10, en: "Slow down — control the way down",
+      coach: { err: "كان التكرار سريعًا جدًا (أقل من ثانية).", fix: "انزل في نحو ثانيتين واصعد في ثانية، وتحكّم في الحركة طوال الوقت.", why: "السرعة الزائدة تعتمد على الارتداد بدل قوة العضلات، وقد تضع ضغطًا مفاجئًا على الركبتين وأوتارهما.", cue: "انزل ببطء… واصعد بقوة." } } : null,
+    key: p => `${p[0].show} knee · ${p[1].show} lean`
   },
   pushup: {
-    name: "Push-up", sigName: "Elbow angle", rest: 150, active: 105, partial: 130,
+    name: "Push-up", ar: "تمرين الضغط", sigName: "Elbow angle", sigAr: "زاوية الكوع", rest: 150, active: 105, partial: 130,
     tip: "Film from the side at floor level, head to feet in frame.",
     partialNote: "Half rep — lower your chest closer to the floor",
+    partialAr: { err: "نزلتَ جزءًا بسيطًا فقط، فلم يُحتسب التكرار.", fix: "انزل حتى يقترب صدرك من الأرض وتصبح زاوية الكوع نحو 90° أو أقل.", why: "التكرار الجزئي يقلّل عمل عضلات الصدر ويركّز على الكتفين والذراعين فقط.", cue: "صدرك يلمس قبضة يد افتراضية على الأرض." },
     frame(P) {
       const s = pick(P, [11, 13, 15, 23, 27], [12, 14, 16, 24, 28]);
       if (vis(P, s) < .5) return { ok: false, hint: "Side-on to the camera, head to feet in view" };
@@ -239,23 +319,33 @@ const EX = {
       const lineY = sh.y + (an.y - sh.y) * ((hip.x - sh.x) / ((an.x - sh.x) || 1e-6));
       return { ok: true, sig: ang(sh, el, wr), line: ang(sh, hip, an), sag: hip.y > lineY, j: [s[0], s[1], s[2]] };
     },
-    live: f => [["Elbow", r0(f.sig) + "°"], ["Body line", r0(f.line) + "°"], ["Hips", f.line > 168 ? "Straight" : f.sag ? "Sagging" : "High"]],
-    score(F, c) {
+    live: f => [["Elbow", deg(f.sig)], ["Body line", deg(f.line)], ["Hips", f.line > 168 ? "Straight" : f.sag ? "Sagging" : "High"]],
+    parts(F, c) {
       const minE = Math.min(...F.map(f => f.sig));
       const minL = Math.min(...F.map(f => f.line));
       const sag = F.filter(f => f.sag).length > F.length / 2;
-      const d = pts(minE, 80, 115), ln = pts(minL, 165, 145), l = pts(c.restMax, 160, 145);
-      const notes = [];
-      if (d < 75) notes.push("Lower your chest further");
-      if (ln < 75) notes.push(sag ? "Hips sagging — brace your core" : "Hips too high — keep a straight line");
-      if (l < 75) notes.push("Lock your arms out at the top");
-      return { score: r0(.5 * d + .35 * ln + .15 * l), notes, key: `${r0(minE)}° elbow · ${r0(minL)}° line` };
-    }
+      return [
+        { id: "depth", ar: "عمق النزول", w: .5, v: minE, show: deg(minE), pts: pts(minE, 80, 115), rule: "الدرجة كاملة عند زاوية كوع 80° أو أقل، وصفر عند 115°",
+          en: "Lower your chest further",
+          coach: { err: "لم تنزل بصدرك بما يكفي؛ بقيت زاوية الكوع كبيرة.", fix: "انزل حتى يقترب صدرك من الأرض، مع إبقاء المرفقين بزاوية نحو 45° من الجسم.", why: "النزول القليل يقلّل عمل عضلات الصدر والعضلة ثلاثية الرؤوس، فتتقدّم القوة ببطء.", cue: "انزل حتى يقترب صدرك من الأرض بمسافة قبضة." } },
+        { id: "line", ar: "استقامة الجسم", w: .35, v: minL, show: deg(minL), pts: pts(minL, 165, 145), rule: "الدرجة كاملة عندما يبقى الكتف والورك والكاحل على خط واحد (165° أو أكثر)",
+          en: sag ? "Hips sagging — brace your core" : "Hips too high — keep a straight line",
+          coach: sag
+            ? { err: "هبط وركك إلى الأسفل أثناء الحركة (تقوّس في الظهر).", fix: "شدّ عضلات البطن والمؤخرة طوال التمرين ليبقى جسمك لوحًا مستقيمًا من الرأس إلى القدمين.", why: "هبوط الورك يقوّس أسفل الظهر ويضع ضغطًا على الفقرات القطنية بدل أن تعمل عضلات الجذع.", cue: "جسمك لوح خشبي واحد لا ينثني." }
+            : { err: "ارتفع وركك إلى الأعلى أكثر من اللازم (شكل الجسم كالسقف).", fix: "أنزل وركك حتى يصبح جسمك خطًا مستقيمًا، وشدّ البطن.", why: "رفع الورك ينقل الحمل إلى الكتفين ويقلّل عمل الصدر وعضلات الجذع، فيصبح التمرين أسهل وأقل فائدة.", cue: "الكتف والورك والكاحل على خط واحد." } },
+        { id: "lock", ar: "فرد الذراعين", w: .15, v: c.restMax, show: deg(c.restMax), pts: pts(c.restMax, 160, 145), rule: "الدرجة كاملة عند فرد الكوع إلى 160° أو أكثر في الأعلى",
+          en: "Lock your arms out at the top",
+          coach: { err: "لم تفرد ذراعيك بالكامل في أعلى الحركة.", fix: "ادفع الأرض حتى تُفرد ذراعيك تمامًا دون قفل عنيف للمرفق، ثم ابدأ التكرار التالي.", why: "عدم الفرد الكامل يقصّر مدى الحركة ويقلّل عمل العضلة ثلاثية الرؤوس وثبات الكتف.", cue: "ادفع الأرض بعيدًا عنك." } }
+      ];
+    },
+    penalty: () => null,
+    key: p => `${p[0].show} elbow · ${p[1].show} line`
   },
   pullup: {
-    name: "Pull-up", sigName: "Elbow angle", rest: 150, active: 95, partial: 125,
+    name: "Pull-up", ar: "العقلة", sigName: "Elbow angle", sigAr: "زاوية الكوع", rest: 150, active: 95, partial: 125,
     tip: "Film from in front or behind the bar, hands to feet in frame.",
     partialNote: "Half rep — pull until your chin clears the bar",
+    partialAr: { err: "سحبتَ جسمك جزءًا من المسافة فقط، فلم يُحتسب التكرار.", fix: "اسحب حتى يتجاوز ذقنك العارضة، ثم انزل ببطء.", why: "التكرار الجزئي لا يشغّل عضلات الظهر العريضة بالكامل ويُبطئ تطوّر القوة.", cue: "اسحب المرفقين نحو جيوبك الخلفية." },
     frame(P) {
       const need = [11, 12, 13, 14, 15, 16];
       if (vis(P, need) < .5) return { ok: false, hint: "Front or back view, hands to hips in frame" };
@@ -269,22 +359,30 @@ const EX = {
       const side = le.v >= re.v ? [11, 13, 15] : [12, 14, 16];
       return { ok: true, sig: (la + ra) / 2, h: (wristY - chinY) / sw, sway: (hip.x - (lw.x + rw.x) / 2) / sw, j: side };
     },
-    live: f => [["Elbows", r0(f.sig) + "°"], ["Chin vs bar", (f.h >= 0 ? "+" : "") + f.h.toFixed(2)], ["Sway", Math.abs(f.sway).toFixed(2)]],
-    score(F, c) {
+    live: f => [["Elbows", deg(f.sig)], ["Chin vs bar", (f.h >= 0 ? "+" : "") + f.h.toFixed(2)], ["Sway", Math.abs(f.sway).toFixed(2)]],
+    parts(F, c) {
       const maxH = Math.max(...F.map(f => f.h));
       const sw = F.map(f => f.sway), range = Math.max(...sw) - Math.min(...sw);
-      const t = pts(maxH, .1, -.5), h = pts(c.restMax, 160, 140), s = pts(range, .25, .8);
-      const notes = [];
-      if (t < 75) notes.push("Pull higher — chin over the bar");
-      if (h < 75) notes.push("Start each rep from a full dead hang");
-      if (s < 75) notes.push("Less swinging — keep your body still");
-      return { score: r0(.5 * t + .3 * h + .2 * s), notes, key: `chin ${maxH >= 0 ? "+" : ""}${maxH.toFixed(2)} · hang ${r0(c.restMax)}°` };
-    }
+      return [
+        { id: "top", ar: "الارتفاع فوق العارضة", w: .5, v: maxH, show: (maxH >= 0 ? "+" : "") + maxH.toFixed(2), pts: pts(maxH, .1, -.5), rule: "تُقاس بالنسبة إلى عرض الكتفين؛ الدرجة كاملة عندما يصل الذقن إلى العارضة أو يتجاوزها",
+          en: "Pull higher — chin over the bar",
+          coach: { err: "لم يصل ذقنك إلى مستوى العارضة في أعلى الحركة.", fix: "اسحب حتى يتجاوز ذقنك العارضة، مع ضمّ لوحَي الكتف إلى الخلف والأسفل.", why: "التوقّف قبل العارضة يقلّل عمل عضلات الظهر العريضة والعضلة ذات الرأسين، فيبطؤ تقدّمك في القوة.", cue: "صدرك نحو العارضة لا ذقنك فقط." } },
+        { id: "hang", ar: "التعلّق الكامل", w: .3, v: c.restMax, show: deg(c.restMax), pts: pts(c.restMax, 160, 140), rule: "الدرجة كاملة عند فرد الذراعين إلى 160° أو أكثر قبل كل تكرار",
+          en: "Start each rep from a full dead hang",
+          coach: { err: "لم تنزل إلى تعلّق كامل بين التكرارات.", fix: "انزل ببطء حتى تُفرد ذراعيك تقريبًا، مع إبقاء الكتفين مشدودتين وغير مرتخيتين تمامًا.", why: "التكرارات القصيرة من الأعلى تقلّل مدى الحركة، وقد تزيد الضغط على المرفقين لأن الحركة كلها تحدث في نطاق ضيّق.", cue: "ذراعان ممدودتان… ثم اسحب." } },
+        { id: "sway", ar: "ثبات الجسم", w: .2, v: range, show: range.toFixed(2), pts: pts(range, .25, .8), rule: "الدرجة كاملة عندما يكون تأرجح الورك أقل من ربع عرض الكتفين",
+          en: "Less swinging — keep your body still",
+          coach: { err: "تأرجح جسمك أثناء السحب (استخدام الزخم).", fix: "شدّ البطن والمؤخرة وضمّ الساقين، وابدأ السحب من الكتفين لا من الأرجل.", why: "التأرجح ينقل العمل من العضلات إلى الزخم، ويضع ضغطًا مفاجئًا على مفصل الكتف وأوتاره.", cue: "جسم ثابت كالعمود، والسحب من الظهر." } }
+      ];
+    },
+    penalty: () => null,
+    key: p => `chin ${p[0].show} · hang ${p[1].show}`
   },
   curl: {
-    name: "Bicep curl", sigName: "Elbow angle", rest: 140, active: 80, partial: 110,
+    name: "Bicep curl", ar: "تمرين البايسبس (ثني الذراع)", sigName: "Elbow angle", sigAr: "زاوية الكوع", rest: 140, active: 80, partial: 110,
     tip: "Film from the front or side, head to hips in frame. Both arms or alternating both work.",
     partialNote: "Half rep — curl all the way up",
+    partialAr: { err: "رفعتَ الوزن جزءًا من الطريق فقط، فلم يُحتسب التكرار.", fix: "اثنِ الذراع حتى يقترب الوزن من الكتف.", why: "المدى الناقص يقلّل عمل العضلة ذات الرأسين في أقوى نقطة انقباض.", cue: "اعصر العضلة في الأعلى." },
     frame(P) {
       const arms = [[11, 13, 15], [12, 14, 16]].filter(a => vis(P, a) >= .5);
       if (!arms.length) return { ok: false, hint: "Keep shoulders, elbows and hands in view" };
@@ -298,19 +396,33 @@ const EX = {
       if (!best) return { ok: false, hint: "Elbows by your sides to start" };
       return { ok: true, ...best };
     },
-    live: f => [["Elbow", r0(f.sig) + "°"], ["Upper arm", r0(f.swing) + "°"], ["Arm", f.j[0] === 11 ? "Left" : "Right"]],
-    score(F, c) {
+    live: f => [["Elbow", deg(f.sig)], ["Upper arm", deg(f.swing)], ["Arm", f.j[0] === 11 ? "Left" : "Right"]],
+    parts(F, c) {
       const minE = Math.min(...F.map(f => f.sig));
       const maxS = Math.max(...F.map(f => f.swing));
-      const t = pts(minE, 45, 75), e = pts(c.restMax, 155, 135), s = pts(maxS, 20, 45);
-      const notes = [];
-      if (t < 75) notes.push("Curl higher — squeeze at the top");
-      if (e < 75) notes.push("Straighten your arm fully at the bottom");
-      if (s < 75) notes.push("Keep your elbow pinned, don't swing");
-      return { score: r0(.45 * t + .3 * e + .25 * s), notes, key: `${r0(minE)}° top · ${r0(maxS)}° swing` };
-    }
+      return [
+        { id: "top", ar: "مدى الثني", w: .45, v: minE, show: deg(minE), pts: pts(minE, 45, 75), rule: "الدرجة كاملة عند زاوية كوع 45° أو أقل في الأعلى",
+          en: "Curl higher — squeeze at the top",
+          coach: { err: "لم ترفع الوزن إلى الأعلى بالكامل.", fix: "اثنِ ذراعك حتى يقترب الوزن من الكتف، وتوقّف لحظة مع عصر العضلة.", why: "إيقاف الحركة مبكرًا يحرم العضلة ذات الرأسين من أقوى جزء في الانقباض، فيقلّ أثر التمرين.", cue: "اعصر في الأعلى لثانية." } },
+        { id: "ext", ar: "فرد الذراع", w: .3, v: c.restMax, show: deg(c.restMax), pts: pts(c.restMax, 155, 135), rule: "الدرجة كاملة عند فرد الكوع إلى 155° أو أكثر في الأسفل",
+          en: "Straighten your arm fully at the bottom",
+          coach: { err: "لم تفرد ذراعك بالكامل في أسفل الحركة.", fix: "أنزل الوزن ببطء حتى تُفرد الذراع تقريبًا قبل التكرار التالي.", why: "المدى القصير يقلّل تطوير العضلة على طولها الكامل، وقد يؤدي مع الوقت إلى شدّ في أوتار المرفق.", cue: "انزل حتى النهاية ببطء." } },
+        { id: "swing", ar: "ثبات المرفق", w: .25, v: maxS, show: deg(maxS), pts: pts(maxS, 20, 45), rule: "الدرجة كاملة عندما يبقى العضد قريبًا من الجسم (ميل أقل من 20°)",
+          en: "Keep your elbow pinned, don't swing",
+          coach: { err: "تحرّك المرفق إلى الأمام أو تأرجح الجسم لرفع الوزن.", fix: "ثبّت المرفقين بجانب الجسم وقف مستقيمًا، وخفّف الوزن إن لزم.", why: "التأرجح ينقل العمل إلى الكتف وأسفل الظهر بدل العضلة ذات الرأسين، ويزيد احتمال إجهاد أسفل الظهر.", cue: "المرفق مسمار مثبّت في جنبك." } }
+      ];
+    },
+    penalty: () => null,
+    key: p => `${p[0].show} top · ${p[2].show} swing`
   }
 };
+function scoreRep(ex, F, c) {
+  const parts = ex.parts(F, c), pen = ex.penalty(c);
+  const score = Math.max(0, r0(parts.reduce((s, p) => s + p.w * p.pts, 0)) - (pen ? pen.pts : 0));
+  const notes = parts.filter(p => p.pts < 75).map(p => p.en);
+  if (pen) notes.push(pen.en);
+  return { score, parts, pen, notes, key: ex.key(parts) };
+}
 
 /* ---------- state ---------- */
 let cur = "squat", landmarker = null, running = false, src = null, stream = null, facing = "user";
@@ -323,10 +435,12 @@ const hint = t => { if ($("hint").textContent !== t) $("hint").textContent = t; 
 const now = () => src === "file" ? video.currentTime : performance.now() / 1000;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cls = s => s >= 85 ? "" : s >= 70 ? "mid" : "low";
+const tone = s => s >= 85 ? "var(--good)" : s >= 70 ? "var(--mid)" : "var(--bad)";
+const word = s => s >= 90 ? "Excellent" : s >= 80 ? "Very good" : s >= 70 ? "Good" : "Needs work";
 
 function speak(t) {
   if (!voice || !("speechSynthesis" in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {}
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.1; u.lang = "en-US"; speechSynthesis.speak(u); } catch (e) {}
 }
 
 /* ---------- model ---------- */
@@ -357,7 +471,7 @@ async function doLoad() {
 /* ---------- sources ---------- */
 let busy = false;
 function primeVoice() {  // iOS only lets a page speak after speech starts inside a tap
-  if (!voice || !("speechSynthesis" in window) || primeVoice.done) return;
+  if (!("speechSynthesis" in window) || primeVoice.done) return;
   try { speechSynthesis.speak(new SpeechSynthesisUtterance(" ")); primeVoice.done = true; } catch (e) {}
 }
 async function startCam() {
@@ -383,7 +497,6 @@ async function startCam() {
   } catch (e) { status(camError(e), true); if (!src) $("startCard").hidden = false; }
   finally { busy = false; camLabel(); }
 }
-
 function camError(e) {
   const m = {
     NotAllowedError: "Camera access was blocked. Allow the camera for this site in your browser settings, then tap Start camera again.",
@@ -394,7 +507,7 @@ function camError(e) {
   }[e && e.name];
   return m || (e && e.message) || String(e);
 }
-function camLabel() { $("camBtn").textContent = src === "cam" ? "Stop camera" : "Start camera"; }
+function camLabel() { $("camLab").textContent = src === "cam" ? "Stop camera" : "Start camera"; }
 function stopCam() {
   stopAll(); camLabel();
   video.srcObject = null; ctx.clearRect(0, 0, cv.width, cv.height); hint("");
@@ -422,7 +535,6 @@ async function startFile(file) {
   } catch (e) { status(e.message || String(e), true); }
   finally { busy = false; camLabel(); }
 }
-
 function stopAll() {
   running = false;
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
@@ -430,7 +542,6 @@ function stopAll() {
   try { wake?.release(); } catch (e) {} wake = null;
   src = null; lastVT = -1;
 }
-
 const fit = () => {
   if (!video.videoWidth) return;
   cv.width = video.videoWidth; cv.height = video.videoHeight;
@@ -438,7 +549,7 @@ const fit = () => {
 };
 video.addEventListener("loadedmetadata", fit);
 video.addEventListener("resize", fit);  // phone rotated: the camera frame changes shape
-video.addEventListener("ended", () => { if (src === "file") { status(`Done — ${reps.filter(r => !r.partial).length} reps found. Pick another video or start the camera.`); speak("Done"); } });
+video.addEventListener("ended", () => { if (src === "file") { const n = reps.filter(r => !r.partial).length; status(`Done — ${n} rep${n === 1 ? "" : "s"} found. Tap "اشرح النتائج بالعربية" for coaching tips.`); speak("Done"); } });
 
 /* ---------- main loop ---------- */
 function run() {
@@ -472,7 +583,7 @@ function onPose(lm) {
   drawBody(P, f.ok ? f.j : []);
   if (!f.ok) { hint(f.hint); push(t, null); smooth = null; lost(t); return; }
   hint("");
-  smooth = smooth == null ? f.sig : smooth * .5 + f.sig * .5;
+  smooth = smooth == null ? f.sig : smooth * .6 + f.sig * .4;
   f.sig = smooth;
   drawAngle(P[f.j[1]], f.sig);
   push(t, f.sig);
@@ -496,9 +607,9 @@ function step(f, t) {
   if (t - st.t0 > 30) { st = { ...idle(), restMax: f.sig }; return; }
   if (f.sig >= ex.rest) {
     const dur = t - st.t0;
-    if (st.minSig <= ex.active) addRep(ex.score(st.frames, { restMax: st.startMax, dur }), dur, false, t);
-    else if (st.minSig < ex.partial) addRep({ score: 0, notes: [ex.partialNote], key: `${r0(st.minSig)}° lowest` }, dur, true, t);
-    st = { phase: "rest", frames: [], restMax: f.sig, startMax: 0, minSig: 999, t0: 0 };
+    if (st.minSig <= ex.active) addRep(scoreRep(ex, st.frames, { restMax: st.startMax, dur }), dur, false, t);
+    else if (st.minSig < ex.partial) addRep({ score: 0, parts: [], notes: [ex.partialNote], key: `${r0(st.minSig)}° lowest`, low: st.minSig }, dur, true, t);
+    st = { ...idle(), restMax: f.sig };
   }
 }
 
@@ -506,14 +617,20 @@ function addRep(res, dur, partial, t) {
   reps.push({ ...res, dur, partial, ex: cur, t });
   const good = reps.filter(r => !r.partial && r.ex === cur);
   $("count").textContent = good.length;
-  $("lastScore").textContent = partial ? "✕" : res.score;
-  const fb = $("feedback");
-  fb.textContent = res.notes[0] || (res.score >= 90 ? "Clean rep — keep it up" : "Good rep");
-  fb.className = res.notes.length ? "warn" : "";
-  const fl = $("flash"); fl.style.borderColor = partial ? "var(--bad)" : res.score >= 85 ? "#fff" : "var(--acc)";
-  fl.classList.add("on"); setTimeout(() => fl.classList.remove("on"), 120);
+  setRing(partial ? null : res.score);
+  const box = $("fbBox");
+  $("feedback").textContent = res.notes[0] || (res.score >= 90 ? "Clean rep — keep it up" : "Good rep");
+  box.className = "fb " + (partial ? "bad" : res.score >= 85 && !res.notes.length ? "good" : res.score >= 70 ? "mid" : "bad");
+  const fl = $("flash"); fl.style.borderColor = partial ? "var(--bad)" : tone(res.score);
+  fl.classList.add("on"); setTimeout(() => fl.classList.remove("on"), 140);
   speak(partial ? "No rep" : `${good.length}${res.notes[0] && res.score < 70 ? ". " + res.notes[0].split(" — ")[0] : ""}`);
   renderChips(); renderTable();
+}
+function setRing(s) {
+  const v = $("ringVal");
+  if (s == null) { $("lastScore").textContent = reps.length ? "✕" : "–"; $("lastWord").textContent = reps.length ? "No rep" : "—"; v.style.strokeDashoffset = 169.6; return; }
+  $("lastScore").textContent = s; $("lastWord").textContent = word(s);
+  v.style.stroke = tone(s); v.style.strokeDashoffset = 169.6 * (1 - s / 100);
 }
 
 /* ---------- drawing ---------- */
@@ -524,23 +641,24 @@ function drawBody(P, j) {
   for (const [a, b] of BONES) {
     if (P[a].v < .3 || P[b].v < .3) continue;
     const h = hot.has(a) && hot.has(b);
-    ctx.strokeStyle = h ? "#ff4f00" : "rgba(255,255,255,.85)"; ctx.lineWidth = (h ? 2.6 : 1.6) * u;
+    ctx.strokeStyle = h ? "#ff6a2b" : "rgba(255,255,255,.8)"; ctx.lineWidth = (h ? 2.8 : 1.6) * u;
     ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y); ctx.stroke();
   }
   P.forEach((p, i) => {
     if (p.v < .3) return;
-    ctx.fillStyle = hot.has(i) ? "#ff4f00" : "#fff";
-    ctx.beginPath(); ctx.arc(p.x, p.y, (i < 11 ? 1.4 : hot.has(i) ? 3.4 : 2.4) * u, 0, 7); ctx.fill();
+    ctx.fillStyle = hot.has(i) ? "#ff6a2b" : "#fff";
+    ctx.beginPath(); ctx.arc(p.x, p.y, (i < 11 ? 1.3 : hot.has(i) ? 3.4 : 2.3) * u, 0, 7); ctx.fill();
   });
 }
 function drawAngle(p, a) {
-  const u = Math.max(cv.width, cv.height) / 400;
-  ctx.save(); ctx.translate(p.x + 8 * u, p.y - 8 * u);
-  if (stage.classList.contains("mirror")) ctx.scale(-1, 1);
-  ctx.font = `800 ${14 * u}px Geist, system-ui, sans-serif`;
-  ctx.textAlign = stage.classList.contains("mirror") ? "right" : "left";
-  ctx.lineWidth = 4 * u; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(r0(a) + "°", 0, 0);
-  ctx.fillStyle = "#fff"; ctx.fillText(r0(a) + "°", 0, 0);
+  const u = Math.max(cv.width, cv.height) / 400, m = stage.classList.contains("mirror"), t = r0(a) + "°";
+  ctx.save(); ctx.translate(p.x + (m ? -10 : 10) * u, p.y - 10 * u);
+  if (m) ctx.scale(-1, 1);
+  ctx.font = `700 ${13 * u}px Geist, system-ui, sans-serif`;
+  const w = ctx.measureText(t).width + 12 * u, h = 20 * u;
+  ctx.fillStyle = "rgba(12,13,15,.7)";
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-6 * u, -h + 5 * u, w, h, 8 * u) : ctx.rect(-6 * u, -h + 5 * u, w, h); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.fillText(t, 0, 0);
   ctx.restore();
 }
 
@@ -548,36 +666,46 @@ function drawAngle(p, a) {
 function push(t, v) { hist.push({ t, v }); while (hist.length && hist[0].t < t - 10) hist.shift(); if (hist.length && hist[hist.length - 1].t < hist[0].t) hist = [{ t, v }]; }
 function drawGraph() {
   const dpr = devicePixelRatio || 1, w = gcv.clientWidth, h = gcv.clientHeight;
-  if (gcv.width !== w * dpr) { gcv.width = w * dpr; gcv.height = h * dpr; }
+  if (gcv.width !== r0(w * dpr)) { gcv.width = r0(w * dpr); gcv.height = r0(h * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const css = getComputedStyle(document.body), ink = css.color, line = css.getPropertyValue("--line");
-  const ex = EX[cur], lo = 30, hi = 180, y = v => h - 16 - (v - lo) / (hi - lo) * (h - 24);
-  const tEnd = hist.length ? hist[hist.length - 1].t : 0, x = t => w - (tEnd - t) / 10 * (w - 34);
-  g.font = "12px Geist, system-ui, sans-serif"; g.fillStyle = css.getPropertyValue("--mute");
-  for (const [v, lab] of [[ex.rest, "top"], [ex.active, "rep"]]) {
-    g.strokeStyle = line; g.setLineDash([4, 4]); g.lineWidth = 1;
-    g.beginPath(); g.moveTo(34, y(v)); g.lineTo(w, y(v)); g.stroke();
-    g.fillText(lab, 0, y(v) + 4);
+  const css = getComputedStyle(document.documentElement), line = css.getPropertyValue("--mute").trim();
+  const ex = EX[cur], lo = 30, hi = 185, top = 18, bot = 8, y = v => top + (hi - v) / (hi - lo) * (h - top - bot);
+  const tEnd = hist.length ? hist[hist.length - 1].t : 0, x = t => w - (tEnd - t) / 10 * w;
+  g.globalAlpha = .45; g.strokeStyle = line; g.setLineDash([4, 5]); g.lineWidth = 1;
+  for (const v of [ex.rest, ex.active]) { g.beginPath(); g.moveTo(0, y(v)); g.lineTo(w, y(v)); g.stroke(); }
+  g.setLineDash([]); g.globalAlpha = 1;
+  const grad = g.createLinearGradient(0, top, 0, h);
+  grad.addColorStop(0, "rgba(255,106,43,.28)"); grad.addColorStop(1, "rgba(255,106,43,0)");
+  let seg = [];
+  const flush = () => {
+    if (seg.length > 1) {
+      g.beginPath(); g.moveTo(seg[0][0], h); seg.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(seg[seg.length - 1][0], h); g.closePath();
+      g.fillStyle = grad; g.fill();
+      g.beginPath(); seg.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+      g.strokeStyle = "#ff6a2b"; g.lineWidth = 2.4; g.lineJoin = "round"; g.stroke();
+    }
+    seg = [];
+  };
+  for (const p of hist) { if (p.v == null) { flush(); continue; } seg.push([x(p.t), y(p.v)]); }
+  flush();
+  g.font = "600 11px Geist, system-ui, sans-serif"; g.textAlign = "center";
+  for (const r of reps) if (r.ex === cur && r.t > tEnd - 10 && r.t <= tEnd) {
+    const xx = Math.max(12, Math.min(w - 12, x(r.t)));
+    g.fillStyle = r.partial ? "#e5484d" : r.score >= 85 ? "#22a06b" : r.score >= 70 ? "#e2962b" : "#e5484d";
+    g.beginPath(); g.arc(xx, 10, 10, 0, 7); g.fill();
+    g.fillStyle = "#fff"; g.fillText(r.partial ? "✕" : r.score, xx, 14);
   }
-  g.setLineDash([]);
-  g.strokeStyle = "#ff4f00"; g.lineWidth = 2.5; g.beginPath(); let on = false;
-  for (const p of hist) { if (p.v == null) { on = false; continue; } on ? g.lineTo(x(p.t), y(p.v)) : g.moveTo(x(p.t), y(p.v)); on = true; }
-  g.stroke();
-  g.fillStyle = ink; g.textAlign = "center";
-  for (const r of reps) if (r.ex === cur && r.t > tEnd - 10 && r.t <= tEnd) g.fillText(r.partial ? "✕" : r.score, x(r.t), 12);
   g.textAlign = "left";
   requestAnimationFrame(drawGraph);
 }
 
 /* ---------- panel ---------- */
+const emptyLive = `<div>—<b>–</b></div><div>—<b>–</b></div><div>—<b>–</b></div>`;
 function liveOut(f) { $("live").innerHTML = EX[cur].live(f).map(([k, v]) => `<div>${esc(k)}<b>${esc(v)}</b></div>`).join(""); }
 function renderChips() {
-  const mine = reps.filter(r => r.ex === cur).slice(-4);
-  const cells = [...mine.map((r, i) => {
-    const n = reps.filter(q => q.ex === cur).indexOf(r) + 1;
-    return `<div class="chip ${r.partial ? "low" : cls(r.score)}${i === mine.length - 1 ? " cur" : ""}">rep ${n}<b>${r.partial ? "✕" : r.score}</b><i><span style="width:${r.partial ? 100 : r.score}%"></span></i></div>`;
-  })];
-  while (cells.length < 4) cells.push(`<div class="chip">rep –<b>–</b><i></i></div>`);
+  const all = reps.filter(r => r.ex === cur), mine = all.slice(-4);
+  const cells = mine.map((r, i) => `<div class="chip ${r.partial ? "low" : cls(r.score)}${i === mine.length - 1 ? " cur" : ""}">Rep ${all.indexOf(r) + 1}<b>${r.partial ? "✕" : r.score}</b><i><span style="width:${r.partial ? 100 : r.score}%"></span></i></div>`);
+  while (cells.length < 4) cells.push(`<div class="chip">Rep –<b>–</b><i></i></div>`);
   $("chips").innerHTML = cells.join("");
 }
 function renderTable() {
@@ -585,29 +713,132 @@ function renderTable() {
   $("sumReps").textContent = done.length;
   $("sumAvg").textContent = done.length ? r0(done.reduce((s, r) => s + r.score, 0) / done.length) : "–";
   $("sumBest").textContent = done.length ? Math.max(...done.map(r => r.score)) : "–";
-  if (!reps.length) { $("table").innerHTML = `<p class="empty">Reps you do show up here with their score and what to fix.</p>`; return; }
-  $("table").innerHTML = `<table class="stack"><thead><tr><th>#</th><th>Exercise</th><th>Score</th><th>Measured</th><th>Time</th><th>Fix</th></tr></thead><tbody>${
-    reps.map((r, i) => `<tr><td data-l="#">${i + 1}</td><td data-l="Exercise">${esc(EX[r.ex].name)}</td><td data-l="Score" class="sc" style="color:${r.partial ? "var(--bad)" : r.score >= 85 ? "inherit" : r.score >= 70 ? "var(--acc)" : "var(--bad)"}">${r.partial ? "No rep" : r.score}</td><td data-l="Measured">${esc(r.key)}</td><td data-l="Time">${r.dur.toFixed(1)} s</td><td data-l="Fix">${esc(r.notes.join("; ") || "—")}</td></tr>`).reverse().join("")
-  }</tbody></table>`;
+  if (!reps.length) { $("table").innerHTML = `<p class="empty">Your reps show up here with their score and what to fix.</p>`; return; }
+  $("table").innerHTML = reps.map((r, i) => `<div class="rep">
+    <div class="sc ${r.partial ? "low" : cls(r.score)}">${r.partial ? "✕" : r.score}</div>
+    <div class="t">Rep ${i + 1} · ${esc(EX[r.ex].name)}</div><div class="d">${r.dur.toFixed(1)} s</div>
+    <div class="m">${esc(r.key)}</div><div></div>
+    <div class="f${r.notes.length ? "" : " ok"}">${esc(r.notes.join(" · ") || "Clean rep")}</div></div>`).reverse().join("");
 }
 function resetSession() {
   reps = []; hist = []; smooth = null; lastSide = null;
   st = idle();
-  $("count").textContent = "0"; $("lastScore").textContent = "–";
-  $("feedback").textContent = "Waiting for your first rep."; $("feedback").className = "";
-  $("live").innerHTML = ""; renderChips(); renderTable();
+  $("count").textContent = "0"; setRing(null);
+  $("feedback").textContent = "Waiting for your first rep."; $("fbBox").className = "fb";
+  $("live").innerHTML = emptyLive; renderChips(); renderTable();
 }
 function setEx(k) {
   cur = k; smooth = null; lastSide = null;
   st = idle();
   document.querySelectorAll("#exBar button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ex === k));
   $("tip").textContent = EX[k].tip;
-  $("graphTitle").textContent = EX[k].sigName + ", last 10 s";
+  $("graphTitle").textContent = EX[k].sigName + " · last 10 s";
+  $("lgTop").textContent = `top ${EX[k].rest}°`; $("lgRep").textContent = `counts below ${EX[k].active}°`;
   $("count").textContent = reps.filter(r => !r.partial && r.ex === k).length;
-  $("lastScore").textContent = "–"; $("live").innerHTML = "";
+  setRing(null); $("live").innerHTML = emptyLive;
   renderChips();
   try { localStorage.setItem("repcoach-ex", k); } catch (e) {}
   if (src) speak(EX[k].name);
+}
+
+/* ---------- Arabic explanation ---------- */
+const gradeAr = s => s >= 90 ? "ممتاز" : s >= 80 ? "جيد جدًا" : s >= 70 ? "جيد" : "يحتاج إلى تحسين";
+const nAr = n => String(n);  // Western digits, so they match the angles
+const repWord = n => n === 1 ? "تكرارًا واحدًا" : n === 2 ? "تكرارين" : n <= 10 ? `${nAr(n)} تكرارات` : `${nAr(n)} تكرارًا`;
+const coachBox = (c, title, level) => `<div class="box coach ${level}"><p><b>${esc(title)}</b></p><dl>
+  <dt>الخطأ:</dt><dd>${esc(c.err)}</dd>
+  <dt>الصحيح:</dt><dd>${esc(c.fix)}</dd>
+  <dt>لماذا يهم؟</dt><dd>${esc(c.why)}</dd>
+  <dt>تذكّر:</dt><dd>«${esc(c.cue)}»</dd></dl></div>`;
+
+function explainAr() {
+  const done = reps.filter(r => !r.partial), part = reps.filter(r => r.partial);
+  if (!reps.length) {
+    const ex = EX[cur];
+    return `<p>لا توجد نتائج بعد. اختر التمرين، ثم شغّل الكاميرا أو حلّل فيديو مسجّلًا، وأدِّ بعض التكرارات.</p>
+      <h3>نصائح التصوير لتمرين ${esc(ex.ar)}</h3>
+      <ul><li>${cur === "pullup" ? "صوّر من الأمام أو من الخلف بحيث تظهر اليدان والجسم حتى القدمين." : cur === "curl" ? "صوّر من الأمام أو من الجانب بحيث يظهر الرأس حتى الورك." : "صوّر من الجانب بحيث يظهر الجسم كاملًا من الرأس إلى القدمين."}</li>
+      <li>ضع الهاتف ثابتًا على بُعد مترين إلى ثلاثة أمتار، وفي إضاءة جيدة.</li>
+      <li>ارتدِ ملابس غير فضفاضة جدًا ليسهل تتبّع المفاصل.</li></ul>`;
+  }
+  let h = "";
+  const avg = done.length ? r0(done.reduce((s, r) => s + r.score, 0) / done.length) : 0;
+  h += `<h3>ملخص الجلسة</h3><p>سجّلتَ ${repWord(done.length)} ${done.length === 1 ? "صحيحًا" : "صحيحة"}${part.length ? `، و${repWord(part.length)} غير ${part.length === 1 ? "مكتمل لم يُحتسب" : "مكتملة لم تُحتسب"}` : ""}.`;
+  if (done.length) h += ` متوسط الدرجات <b>${nAr(avg)} من 100</b> (تقدير: <b>${gradeAr(avg)}</b>)، وأفضل تكرار حصل على <b>${nAr(Math.max(...done.map(r => r.score)))}</b>.`;
+  h += `</p>`;
+
+  for (const k of Object.keys(EX)) {
+    const mine = reps.filter(r => r.ex === k); if (!mine.length) continue;
+    const ex = EX[k], ok = mine.filter(r => !r.partial);
+    h += `<h3>${esc(ex.ar)}</h3>`;
+    if (ok.length) {
+      h += `<p>تتكوّن درجة كل تكرار من العناصر التالية:</p><ul>${ok[0].parts.map(p => `<li><b>${esc(p.ar)} (${nAr(r0(p.w * 100))}%):</b> ${esc(p.rule)}.</li>`).join("")}</ul>`;
+      if (k === "squat") h += `<p><small>ويُخصم 10 نقاط إذا كان التكرار أسرع من ثانية واحدة.</small></p>`;
+    }
+    h += `<p><b>تفاصيل التكرارات:</b></p><ul>`;
+    mine.slice(-20).forEach(r => {
+      const n = reps.indexOf(r) + 1;
+      if (r.partial) { h += `<li>التكرار ${nAr(n)}: <b>غير مكتمل</b> — أقل زاوية وصلتَ إليها ${nAr(r0(r.low))}°، والمطلوب ${nAr(ex.active)}° أو أقل.</li>`; return; }
+      h += `<li>التكرار ${nAr(n)}: <b>${nAr(r.score)}/100</b> (${gradeAr(r.score)}) — ${r.parts.map(p => `${esc(p.ar)} ${esc(p.show)} (${nAr(p.pts)}/100)`).join("، ")}؛ المدة ${nAr(+r.dur.toFixed(1))} ث${r.pen ? " (خُصمت 10 نقاط للسرعة)" : ""}.</li>`;
+    });
+    h += `</ul>`;
+    h += `<h3>النصائح والتصحيح — ${esc(ex.ar)}</h3>`;
+    const tips = [];
+    if (ok.length) {
+      for (const id of ok[0].parts.map(p => p.id)) {
+        const list = ok.map(r => r.parts.find(p => p.id === id)).filter(Boolean);
+        const a = r0(list.reduce((s, p) => s + p.pts, 0) / list.length);
+        const worst = list.reduce((m, p) => p.pts < m.pts ? p : m, list[0]);
+        if (a < 90) tips.push({ a, title: `${worst.ar} — متوسطك ${nAr(a)}/100`, coach: worst.coach });
+      }
+      const pens = ok.filter(r => r.pen);
+      if (pens.length) tips.push({ a: 60, title: `السرعة — ${nAr(pens.length)} من ${nAr(ok.length)} ${ok.length === 1 ? "تكرار" : "تكرارات"} كانت سريعة جدًا`, coach: pens[0].pen.coach });
+    }
+    const halves = mine.filter(r => r.partial);
+    if (halves.length) tips.push({ a: 0, title: `تكرارات غير مكتملة (${nAr(halves.length)})`, coach: ex.partialAr });
+    tips.sort((x, y) => x.a - y.a);
+    if (!tips.length) h += `<div class="box coach good"><p><b>أداء متوازن</b></p><p>كل عناصر الأداء فوق 90 تقريبًا. حافظ على نفس الأسلوب، ويمكنك زيادة عدد التكرارات أو الوزن تدريجيًا مع الحفاظ على هذه الجودة.</p></div>`;
+    else { h += `<p>مرتّبة من الأهم إلى الأقل أهمية:</p>`; tips.forEach(t => { h += coachBox(t.coach, t.title, t.a < 70 ? "bad" : ""); }); }
+  }
+
+  const ex = EX[cur];
+  h += `<h3>كيف تقرأ الرسم البياني؟</h3><p>يُظهر الخط البرتقالي <b>${esc(ex.sigAr)}</b> خلال آخر 10 ثوانٍ. الرقم 180° يعني أن المفصل ممدود تمامًا، وكلما انخفض الخط كان الثني أكبر.</p>
+    <ul><li><b>الخط المتقطع العلوي (${nAr(ex.rest)}°):</b> وضع البداية والنهاية؛ يجب أن تعود فوقه لينتهي التكرار.</li>
+    <li><b>الخط المتقطع السفلي (${nAr(ex.active)}°):</b> يجب أن تنزل تحته ليُحتسب التكرار.</li>
+    <li>الدوائر الملوّنة في الأعلى هي درجات التكرارات: الأخضر ممتاز، والبرتقالي جيد، والأحمر يحتاج إلى تحسين.</li>
+    <li>الاهتزازات الصغيرة فوق الخط العلوي طبيعية، وسببها حركة بسيطة أو دقة التتبّع، ولا تُحتسب.</li></ul>`;
+  h += `<h3>ملاحظة مهمة</h3><p><small>هذه النتائج تقديرية مبنية على تتبّع الجسم بكاميرا واحدة، وليست بديلًا عن مدرّب مختص. إذا شعرتَ بألم حادّ أو غير معتاد أثناء أي تمرين، فتوقّف واستشر مختصًا.</small></p>`;
+  return h;
+}
+let lastFocus = null;
+function openSheet() {
+  lastFocus = document.activeElement;
+  // keep "80°", "+0.23" and "84/100" left-to-right inside the Arabic text, so the ° and / stay in place
+  $("arBody").innerHTML = explainAr().replace(/([+-]?\d+(?:\.\d+)?°|\d+\/100|[+-]\d\.\d+)/g, '<span dir="ltr" style="unicode-bidi:isolate">$1</span>');
+  $("sheet").hidden = false; document.body.style.overflow = "hidden";
+  $("arBody").scrollTop = 0;
+  $("sheet").querySelector("header button").focus();
+}
+function closeSheet() {
+  stopArSpeech();
+  $("sheet").hidden = true; document.body.style.overflow = "";
+  lastFocus?.focus?.();
+}
+let arSpeaking = false;
+function stopArSpeech() { const was = arSpeaking; arSpeaking = false; if (was) { try { speechSynthesis.cancel(); } catch (e) {} } $("arSpeakLab").textContent = "استمع"; }
+function speakAr() {
+  if (!("speechSynthesis" in window)) { $("arSpeakLab").textContent = "القراءة الصوتية غير متاحة"; return; }
+  if (arSpeaking) { stopArSpeech(); return; }
+  const text = $("arBody").innerText.replace(/[«»]/g, "");
+  const chunks = text.split(/(?<=[.؛:!؟\n])\s+/).map(s => s.trim()).filter(Boolean);
+  const voiceAr = speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang));
+  try { speechSynthesis.cancel(); } catch (e) {}
+  arSpeaking = true; $("arSpeakLab").textContent = "إيقاف";
+  chunks.forEach((c, i) => {
+    const u = new SpeechSynthesisUtterance(c); u.lang = "ar-SA"; if (voiceAr) u.voice = voiceAr; u.rate = .95;
+    if (i === chunks.length - 1) u.onend = () => { arSpeaking = false; $("arSpeakLab").textContent = "استمع"; };
+    speechSynthesis.speak(u);
+  });
 }
 
 /* ---------- events ---------- */
@@ -617,29 +848,41 @@ $("camBtn2").addEventListener("click", startCam);
 $("flipBtn").addEventListener("click", () => { facing = facing === "user" ? "environment" : "user"; startCam(); });
 for (const id of ["file", "file2"]) $(id).addEventListener("change", e => { startFile(e.target.files[0]); e.target.value = ""; });
 $("speed").addEventListener("change", () => { if (src === "file") video.playbackRate = +$("speed").value; });
-$("voiceBtn").addEventListener("click", () => {
-  voice = !voice; $("voiceBtn").textContent = "Voice: " + (voice ? "on" : "off"); $("voiceBtn").setAttribute("aria-pressed", voice);
-  try { localStorage.setItem("repcoach-voice", voice ? "1" : "0"); } catch (e) {}
-});
+function setVoice(on) {
+  voice = on; $("voiceLab").textContent = on ? "Voice on" : "Voice off"; $("voiceBtn").setAttribute("aria-pressed", on);
+  $("voiceWave").style.display = on ? "" : "none";
+}
+$("voiceBtn").addEventListener("click", () => { setVoice(!voice); try { localStorage.setItem("repcoach-voice", voice ? "1" : "0"); } catch (e) {} });
 $("fsBtn").addEventListener("click", async () => {
   try { document.fullscreenElement ? await document.exitFullscreen() : await stage.requestFullscreen(); }
   catch (e) { status("Full screen isn't available in this browser.", true); }
 });
 $("resetBtn").addEventListener("click", resetSession);
+const flashLabel = (btn, t, back) => { const s = btn.querySelector("span"); s.textContent = t; setTimeout(() => s.textContent = back, 1500); };
 $("copyBtn").addEventListener("click", async () => {
   const done = reps.filter(r => !r.partial);
   const txt = [`Rep coach — ${new Date().toLocaleDateString()}`, `${done.length} reps, average ${done.length ? r0(done.reduce((s, r) => s + r.score, 0) / done.length) : "–"}/100`,
-    ...reps.map((r, i) => `${i + 1}. ${EX[r.ex].name}: ${r.partial ? "no rep" : r.score + "/100"} (${r.key}, ${r.dur.toFixed(1)} s)${r.notes.length ? " — " + r.notes.join("; ") : ""}`)].join("\n");
-  try { await navigator.clipboard.writeText(txt); $("copyBtn").textContent = "Copied"; setTimeout(() => $("copyBtn").textContent = "Copy results", 1500); }
-  catch (e) { status("Couldn't copy — select the table and copy it by hand.", true); }
+    ...reps.map((r, i) => `${i + 1}. ${EX[r.ex].name}: ${r.partial ? "no rep" : r.score + "/100"} (${r.key}, ${r.dur.toFixed(1)} s)${r.partial ? "" : " [" + r.parts.map(p => p.id + " " + p.pts).join(", ") + "]"}${r.notes.length ? " — " + r.notes.join("; ") : ""}`)].join("\n");
+  try { await navigator.clipboard.writeText(txt); flashLabel($("copyBtn"), "Copied", "Copy"); }
+  catch (e) { status("Couldn't copy — select the results and copy them by hand.", true); }
+});
+$("arBtn").addEventListener("click", openSheet);
+$("arTop").addEventListener("click", openSheet);
+$("sheet").addEventListener("click", e => { if (e.target.closest("[data-close]")) closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+$("arSpeak").addEventListener("click", speakAr);
+$("arCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("arBody").innerText); flashLabel($("arCopy"), "تم النسخ", "نسخ الشرح"); }
+  catch (e) { flashLabel($("arCopy"), "تعذّر النسخ", "نسخ الشرح"); }
 });
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible" && src === "cam" && (!wake || wake.released)) { try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {} }
 });
+if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {} }
 
 try {
   const k = localStorage.getItem("repcoach-ex"); if (k && EX[k]) setEx(k);
-  if (localStorage.getItem("repcoach-voice") === "0") { voice = false; $("voiceBtn").textContent = "Voice: off"; $("voiceBtn").setAttribute("aria-pressed", "false"); }
+  if (localStorage.getItem("repcoach-voice") === "0") setVoice(false);
 } catch (e) {}
 if (!stage.requestFullscreen) $("fsBtn").hidden = true;
 renderChips();
