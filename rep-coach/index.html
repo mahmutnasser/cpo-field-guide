@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f6">
 <title>Rep coach</title>
+<script>try{const t=localStorage.getItem("repcoach-theme")||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <meta name="description" content="Point your phone camera at yourself while you train. Rep coach tracks 33 body points, counts every rep and scores your form out of 100 for squats, push-ups, pull-ups and curls, with an Arabic coaching explanation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f3f4f6;--s1:#ffffff;--s2:#f7f8fa;--ink:#16181c;--mute:#6b7280;--line:#e4e6ea;--acc:#ff6a2b;--acc2:#ffe9df;--good:#22a06b;--mid:#e2962b;--bad:#e5484d;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1113;--s1:#171a1e;--s2:#1e2227;--ink:#eceef1;--mute:#9aa1ab;--line:#2a2f36;--acc2:#3a2216;--shadow:none}}
+:root{color-scheme:light;--bg:#f3f4f6;--s1:#ffffff;--s2:#f6f7f9;--ink:#16181c;--mute:#646b76;--line:#e3e6ea;--acc:#ff6a2b;--acc2:#ffeee6;--accT:#d4501a;--good:#1f9d66;--mid:#d98b1f;--bad:#e5484d;--stage:#e8ebef;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1b1e23;--s1:#24282f;--s2:#2b3038;--ink:#f1f3f5;--mute:#aab1bb;--line:#383e48;--acc2:#45291c;--accT:#ffb48f;--good:#2fb57a;--mid:#eba43c;--stage:#15181c;--shadow:0 1px 2px rgba(0,0,0,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#1b1e23;--s1:#24282f;--s2:#2b3038;--ink:#f1f3f5;--mute:#aab1bb;--line:#383e48;--acc2:#45291c;--accT:#ffb48f;--good:#2fb57a;--mid:#eba43c;--stage:#15181c;--shadow:0 1px 2px rgba(0,0,0,.2)}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -51,7 +52,10 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <div class="mk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2" fill="#fff" stroke="none"/><path d="M12 8v6M12 9.5l-4.5 3M12 9.5l4.5 3M12 14l-3 6M12 14l3 6"/></svg></div>
     <div><h1>Rep coach</h1><p>Every rep counted and scored out of 100</p></div>
   </div>
+  <div style="display:flex;gap:8px">
+  <button id="themeBtn" title="Theme" aria-label="Theme"><svg class="i" viewBox="0 0 24 24" id="themeIco"></svg></button>
   <button id="arTop" class="ar" title="شرح النتائج بالعربية" aria-label="شرح النتائج بالعربية"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>شرح</button>
+  </div>
 </header>
 
 <div class="seg" id="exBar" role="group" aria-label="Exercise">
@@ -65,7 +69,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <style>
 .grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
-.stage{position:relative;background:#0b0c0e;border-radius:20px;overflow:hidden;aspect-ratio:16/9;max-height:76vh;width:100%;margin:0 auto}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:20px;overflow:hidden;aspect-ratio:16/9;max-height:76vh;width:100%;margin:0 auto}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 @media(max-width:640px){.stage{aspect-ratio:4/5;max-height:72vh}}
 .stage{min-height:300px}
@@ -83,14 +87,16 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(18px,3.4vw,24px);font-weight:800;font-variant-numeric:tabular-nums}
 .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:#fff;font-size:14px;max-width:92%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint:empty{display:none}
-.flash{position:absolute;inset:0;border:5px solid var(--good);border-radius:20px;opacity:0;pointer-events:none;transition:opacity .6s}
+.flash{position:absolute;inset:0;border:5px solid var(--good);border-radius:19px;opacity:0;pointer-events:none;transition:opacity .6s}
 .flash.on{opacity:1;transition:none}
-.start{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 30%,#23262b,#0b0c0e);padding:20px;overflow:auto}
+.start{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;color:var(--ink);background:radial-gradient(120% 90% at 50% 25%,var(--s1),var(--s2));padding:20px;overflow:auto}
+.start .art{width:96px;height:96px;margin:0 auto 4px;border-radius:28px;background:var(--acc2);display:grid;place-items:center}
+.idle .hud{display:none}
 .start .row>*{flex:1 1 180px;max-width:260px}
 .start h2{margin:0;font-size:clamp(20px,3.4vw,26px);font-weight:700}
-.start p{margin:0 auto;max-width:36ch;color:#b8bdc6;font-size:15px}
+.start p{margin:0 auto;max-width:36ch;color:var(--mute);font-size:15px}
 .start .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
-.start label.btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.18)}
+
 .idle .bar{display:none}
 .bar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-top:12px}
 .tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -116,6 +122,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <div class="hint glass" id="hint"></div>
     <div class="flash" id="flash"></div>
     <div class="start" id="startCard">
+      <div class="art"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="4.5" r="2" fill="var(--acc)" stroke="none"/><path d="M12 8v6M12 9.5l-4.5 3M12 9.5l4.5 3M12 14l-3 6M12 14l3 6"/></svg></div>
       <h2>Ready when you are</h2>
       <p>Pick an exercise, prop your phone up and start the camera — or analyse a video you already filmed.</p>
       <div class="row">
@@ -177,8 +184,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .res .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .res h2{font-size:22px;margin:0;font-weight:800;letter-spacing:-.01em}
 .res .act{display:flex;gap:8px;flex-wrap:wrap}
-button.arb{background:var(--acc2);border-color:transparent;color:var(--acc);font-weight:600}
-@media (prefers-color-scheme:dark){button.arb{color:#ffb48f}}
+button.arb{background:var(--acc2);border-color:transparent;color:var(--accT);font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .stats div{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mute)}
 .stats b{display:block;font-size:28px;color:var(--ink);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -218,8 +224,7 @@ footer{color:var(--mute);font-size:13px;margin:20px 2px 8px}
 .sp header h2{margin:0;font-size:20px;font-weight:700}
 .sp header button{min-height:40px;width:40px;padding:0;border-radius:50%}
 .sp .body{overflow:auto;padding:6px 20px 20px;font-size:17px;line-height:1.9}
-.sp .body h3{font-size:17px;margin:20px 0 6px;color:var(--acc)}
-@media (prefers-color-scheme:dark){.sp .body h3{color:#ffb48f}}
+.sp .body h3{font-size:17px;margin:20px 0 6px;color:var(--accT)}
 .sp .body p{margin:6px 0}
 .sp .body ul{margin:6px 0;padding-inline-start:20px}
 .sp .body li{margin:4px 0}
@@ -892,6 +897,20 @@ try {
   if (localStorage.getItem("repcoach-voice") === "0") setVoice(false);
 } catch (e) {}
 if (!stage.requestFullscreen) $("fsBtn").hidden = true;
+const THEMES = ["light", "dark", "auto"], ICO = {
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  dark: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>' };
+const NAME = { light: "Light theme", dark: "Dark theme", auto: "Theme follows your phone" };
+function applyTheme(t) {
+  if (t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  $("themeIco").innerHTML = ICO[t]; $("themeBtn").title = NAME[t]; $("themeBtn").setAttribute("aria-label", NAME[t] + " — tap to change");
+  try { localStorage.setItem("repcoach-theme", t); } catch (e) {}
+}
+let theme = "light"; try { theme = localStorage.getItem("repcoach-theme") || "light"; } catch (e) {}
+if (!THEMES.includes(theme)) theme = "light";
+applyTheme(theme);
+$("themeBtn").addEventListener("click", () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; applyTheme(theme); });
 renderChips();
 requestAnimationFrame(drawGraph);
 }
