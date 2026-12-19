@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rep coach</title>
+<meta name="description" content="Point your phone camera at yourself while you train. The page tracks 33 body points, counts every rep and gives each one a form score out of 100 for squats, push-ups, pull-ups and curls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#e9eaec;--card:#f6f6f7;--ink:#0b0b0c;--mute:#5d6067;--line:#cfd1d5;--acc:#ff4f00;--bad:#e5302a}
+@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1d1e21;--ink:#f1f1f2;--mute:#9a9da4;--line:#2e3035}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+button,select,label.btn{-webkit-tap-highlight-color:transparent;font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button[disabled]{opacity:.45;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:12px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+header p{margin:0;color:var(--mute);font-size:15px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ex button{flex:1 1 120px;justify-content:center;font-weight:500}
+.ex button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tip{color:var(--mute);font-size:14px;margin:-4px 0 12px}
+</style>
+<div class="wrap">
+<header>
+  <h1>Rep coach</h1>
+  <p>33-point body tracking · every rep scored out of 100 · runs on your phone</p>
+</header>
+<div class="ex" id="exBar" role="group" aria-label="Exercise">
+  <button data-ex="squat" aria-pressed="true">Squat</button>
+  <button data-ex="pushup" aria-pressed="false">Push-up</button>
+  <button data-ex="pullup" aria-pressed="false">Pull-up</button>
+  <button data-ex="curl" aria-pressed="false">Bicep curl</button>
+</div>
+<p class="tip" id="tip">Film from the side, whole body in frame, phone at hip height about 2–3 m away.</p>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9;max-height:78vh;width:100%;margin:0 auto}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage.mirror video,.stage.mirror canvas{transform:scaleX(-1)}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.hud .n{font-size:clamp(56px,11vw,110px);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+.hud small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:4px}
+.hud .s{text-align:right}
+.hud .s b{font-size:clamp(36px,7vw,64px);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:8px 14px;border-radius:999px;font-size:15px;max-width:92%;text-align:center}
+.hint:empty{display:none}
+.flash{position:absolute;inset:0;border:6px solid var(--acc);border-radius:16px;opacity:0;pointer-events:none;transition:opacity .5s}
+.flash.on{opacity:1;transition:none}
+.start{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 40%,#2a2b2f,#000);padding:16px}
+.start p{margin:0;max-width:34ch;color:#c9cbd0}
+.start .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.start svg{margin:0 auto}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.ctl .sp{flex:1}
+#status{font-size:14px;color:var(--mute);margin-top:8px;min-height:21px}
+#status.err{color:var(--bad)}
+</style>
+<div class="grid">
+<section>
+  <div class="stage" id="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <div class="hud" aria-live="polite">
+      <div><div class="n" id="count">0</div><small>reps</small></div>
+      <div class="s"><b id="lastScore">–</b><small>last rep / 100</small></div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="flash" id="flash"></div>
+    <div class="start" id="startCard">
+      <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+        <path d="M60 30 L60 64 M60 40 L40 56 L34 74 M60 40 L80 56 L86 74 M60 64 L46 86 L44 108 M60 64 L74 86 L76 108"/>
+        <g fill="#fff" stroke="none"><circle cx="60" cy="20" r="8"/><circle cx="60" cy="40" r="4"/><circle cx="40" cy="56" r="4"/><circle cx="80" cy="56" r="4"/><circle cx="34" cy="74" r="4"/><circle cx="86" cy="74" r="4"/><circle cx="46" cy="86" r="4"/><circle cx="74" cy="86" r="4"/><circle cx="44" cy="108" r="4"/><circle cx="76" cy="108" r="4"/></g>
+        <circle cx="60" cy="64" r="5" fill="#ff4f00" stroke="none"/>
+      </svg>
+      <p>Prop your phone up, pick an exercise, then start the camera — or analyse a video you already filmed.</p>
+      <div class="row">
+        <button class="go" id="camBtn2">Start camera</button>
+        <label class="btn" style="background:#2a2b2f;color:#fff;border-color:#3a3b40">Analyse a video<input type="file" accept="video/*" id="file2" hidden></label>
+      </div>
+    </div>
+  </div>
+  <div class="ctl">
+    <button class="go" id="camBtn">Start camera</button>
+    <button id="flipBtn" disabled>Flip camera</button>
+    <label class="btn">Video file<input type="file" accept="video/*" id="file" hidden></label>
+    <select id="speed" aria-label="Video speed"><option value="1">1× speed</option><option value="0.5" selected>0.5× (more accurate)</option></select>
+    <span class="sp"></span>
+    <button id="voiceBtn" aria-pressed="true">Voice: on</button>
+    <button id="fsBtn">Full screen</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+  <div id="status" role="status"></div>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px}
+.panel h2{font-size:15px;font-weight:700;margin:0 0 8px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chip{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px;color:var(--mute)}
+.chip b{display:block;font-size:24px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.chip i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.chip i span{display:block;height:100%;background:var(--ink)}
+.chip.mid b{color:var(--acc)}.chip.mid i span{background:var(--acc)}
+.chip.low b{color:var(--bad)}.chip.low i span{background:var(--bad)}
+.chip.cur{border-color:var(--acc);border-width:2px}
+#graph{width:100%;height:150px;display:block}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.live div{font-size:13px;color:var(--mute)}
+.live b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+#feedback{font-size:17px;font-weight:500;margin:0;min-height:26px}
+#feedback.warn{color:var(--acc)}
+</style>
+<aside class="panel">
+  <div>
+    <h2>Last reps</h2>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div>
+    <h2 id="graphTitle">Knee angle, last 10 s</h2>
+    <canvas id="graph"></canvas>
+  </div>
+  <div class="live" id="live"></div>
+  <p id="feedback">Waiting for your first rep.</p>
+</aside>
+</div>
+
+<style>
+.res{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.res .top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-bottom:10px}
+.res h2{font-size:22px;margin:0;font-weight:800}
+.res .k{color:var(--mute);font-size:15px}
+.res .k b{color:var(--ink);font-size:20px}
+.res .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td.sc{font-weight:800;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);margin:0}
+footer{color:var(--mute);font-size:13px;margin:20px 0 8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="res">
+  <div class="top">
+    <h2>This session</h2>
+    <span class="k">Reps <b id="sumReps">0</b></span>
+    <span class="k">Average <b id="sumAvg">–</b></span>
+    <span class="k">Best <b id="sumBest">–</b></span>
+    <span class="sp"></span>
+    <button id="copyBtn">Copy results</button>
+  </div>
+  <div id="table"><p class="empty">Reps you do show up here with their score and what to fix.</p></div>
+</section>
+<footer>Everything runs in your browser: the video never leaves your device. Scores are a training aid from 2D tracking, not a coach's judgement — a clear side or front view gives the best results.</footer>
+</div>
+
+<script type="module">
+{
+const LIB = ["https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",
+             "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm"];
+const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
+
+const $ = id => document.getElementById(id);
+const video = $("video"), cv = $("overlay"), ctx = cv.getContext("2d"), stage = $("stage");
+const gcv = $("graph"), g = gcv.getContext("2d");
+
+/* ---------- geometry helpers ---------- */
+const ang = (a, b, c) => {
+  const x1 = a.x - b.x, y1 = a.y - b.y, x2 = c.x - b.x, y2 = c.y - b.y;
+  const d = Math.hypot(x1, y1) * Math.hypot(x2, y2) || 1;
+  return Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / d))) * 180 / Math.PI;
+};
+const vis = (P, ids) => ids.reduce((s, i) => s + P[i].v, 0) / ids.length;
+let lastSide = null;  // keep the same side unless the other is clearly better, so the angle doesn't jump
+const pick = (P, L, R) => {
+  const l = vis(P, L), r = vis(P, R);
+  const prev = lastSide === L ? l : lastSide === R ? r : -1;
+  if (prev >= 0 && Math.max(l, r) - prev < .15) return lastSide;
+  return lastSide = l >= r ? L : R;
+};
+const fromVert = (a, b) => Math.atan2(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) * 180 / Math.PI;
+const pts = (v, good, bad) => Math.round(100 * Math.max(0, Math.min(1, (v - bad) / (good - bad))));
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, v: Math.min(a.v, b.v) });
+const r0 = Math.round;
+
+/* ---------- exercises ---------- */
+/* frame(P) -> {ok, sig, j:[a,b,c], ...} ; sig is the main joint angle.
+   rest: angle at the start/end position; active: angle that counts as a real rep; partial: went part-way. */
+const EX = {
+  squat: {
+    name: "Squat", sigName: "Knee angle", rest: 160, active: 110, partial: 140,
+    tip: "Film from the side, whole body in frame, phone at hip height about 2–3 m away.",
+    partialNote: "Half rep — sit lower, hips down to knee level",
+    frame(P) {
+      const s = pick(P, [11, 23, 25, 27], [12, 24, 26, 28]);
+      if (vis(P, s) < .5) return { ok: false, hint: "Stand side-on with your whole body in view" };
+      const [sh, hip, kn, an] = s.map(i => P[i]);
+      return { ok: true, sig: ang(hip, kn, an), torso: fromVert(sh, hip), hipA: ang(sh, hip, kn), j: [s[1], s[2], s[3]] };
+    },
+    live: f => [["Knee", r0(f.sig) + "°"], ["Torso lean", r0(f.torso) + "°"], ["Hip", r0(f.hipA) + "°"]],
+    score(F, c) {
+      const minK = Math.min(...F.map(f => f.sig));
+      const deep = F.filter(f => f.sig < minK + 25);
+      const lean = Math.max(...deep.map(f => f.torso));
+      const d = pts(minK, 90, 130), t = pts(lean, 40, 65), l = pts(c.restMax, 168, 150);
+      const notes = [];
+      if (d < 75) notes.push("Go deeper — hips to knee level");
+      if (t < 75) notes.push("Keep your chest up, less forward lean");
+      if (l < 75) notes.push("Stand all the way up between reps");
+      const fast = c.dur < 1;
+      if (fast) notes.push("Slow down — control the way down");
+      return { score: Math.max(0, r0(.55 * d + .3 * t + .15 * l) - (fast ? 10 : 0)), notes, key: `${r0(minK)}° knee · ${r0(lean)}° lean` };
+    }
+  },
+  pushup: {
+    name: "Push-up", sigName: "Elbow angle", rest: 150, active: 105, partial: 130,
+    tip: "Film from the side at floor level, head to feet in frame.",
+    partialNote: "Half rep — lower your chest closer to the floor",
+    frame(P) {
+      const s = pick(P, [11, 13, 15, 23, 27], [12, 14, 16, 24, 28]);
+      if (vis(P, s) < .5) return { ok: false, hint: "Side-on to the camera, head to feet in view" };
+      const [sh, el, wr, hip, an] = s.map(i => P[i]);
+      if (fromVert(sh, an) < 50) return { ok: false, hint: "Get into push-up position" };
+      const lineY = sh.y + (an.y - sh.y) * ((hip.x - sh.x) / ((an.x - sh.x) || 1e-6));
+      return { ok: true, sig: ang(sh, el, wr), line: ang(sh, hip, an), sag: hip.y > lineY, j: [s[0], s[1], s[2]] };
+    },
+    live: f => [["Elbow", r0(f.sig) + "°"], ["Body line", r0(f.line) + "°"], ["Hips", f.line > 168 ? "Straight" : f.sag ? "Sagging" : "High"]],
+    score(F, c) {
+      const minE = Math.min(...F.map(f => f.sig));
+      const minL = Math.min(...F.map(f => f.line));
+      const sag = F.filter(f => f.sag).length > F.length / 2;
+      const d = pts(minE, 80, 115), ln = pts(minL, 165, 145), l = pts(c.restMax, 160, 145);
+      const notes = [];
+      if (d < 75) notes.push("Lower your chest further");
+      if (ln < 75) notes.push(sag ? "Hips sagging — brace your core" : "Hips too high — keep a straight line");
+      if (l < 75) notes.push("Lock your arms out at the top");
+      return { score: r0(.5 * d + .35 * ln + .15 * l), notes, key: `${r0(minE)}° elbow · ${r0(minL)}° line` };
+    }
+  },
+  pullup: {
+    name: "Pull-up", sigName: "Elbow angle", rest: 150, active: 95, partial: 125,
+    tip: "Film from in front or behind the bar, hands to feet in frame.",
+    partialNote: "Half rep — pull until your chin clears the bar",
+    frame(P) {
+      const need = [11, 12, 13, 14, 15, 16];
+      if (vis(P, need) < .5) return { ok: false, hint: "Front or back view, hands to hips in frame" };
+      const [ls, rs, le, re, lw, rw] = need.map(i => P[i]);
+      const wristY = (lw.y + rw.y) / 2, shY = (ls.y + rs.y) / 2;
+      if (wristY > shY) return { ok: false, hint: "Hang from the bar to start" };
+      const sw = Math.max(Math.abs(rs.x - ls.x), 1);
+      const chinY = P[0].v > .3 ? P[0].y : shY - .55 * sw;
+      const hip = mid(P[23], P[24]);
+      const la = ang(ls, le, lw), ra = ang(rs, re, rw);
+      const side = le.v >= re.v ? [11, 13, 15] : [12, 14, 16];
+      return { ok: true, sig: (la + ra) / 2, h: (wristY - chinY) / sw, sway: (hip.x - (lw.x + rw.x) / 2) / sw, j: side };
+    },
+    live: f => [["Elbows", r0(f.sig) + "°"], ["Chin vs bar", (f.h >= 0 ? "+" : "") + f.h.toFixed(2)], ["Sway", Math.abs(f.sway).toFixed(2)]],
+    score(F, c) {
+      const maxH = Math.max(...F.map(f => f.h));
+      const sw = F.map(f => f.sway), range = Math.max(...sw) - Math.min(...sw);
+      const t = pts(maxH, .1, -.5), h = pts(c.restMax, 160, 140), s = pts(range, .25, .8);
+      const notes = [];
+      if (t < 75) notes.push("Pull higher — chin over the bar");
+      if (h < 75) notes.push("Start each rep from a full dead hang");
+      if (s < 75) notes.push("Less swinging — keep your body still");
+      return { score: r0(.5 * t + .3 * h + .2 * s), notes, key: `chin ${maxH >= 0 ? "+" : ""}${maxH.toFixed(2)} · hang ${r0(c.restMax)}°` };
+    }
+  },
+  curl: {
+    name: "Bicep curl", sigName: "Elbow angle", rest: 140, active: 80, partial: 110,
+    tip: "Film from the front or side, head to hips in frame. Both arms or alternating both work.",
+    partialNote: "Half rep — curl all the way up",
+    frame(P) {
+      const arms = [[11, 13, 15], [12, 14, 16]].filter(a => vis(P, a) >= .5);
+      if (!arms.length) return { ok: false, hint: "Keep shoulders, elbows and hands in view" };
+      let best = null;
+      for (const a of arms) {
+        const [sh, el, wr] = a.map(i => P[i]);
+        if (el.y < sh.y) continue;
+        const e = ang(sh, el, wr);
+        if (!best || e < best.sig) best = { sig: e, swing: fromVert(sh, el), j: a };
+      }
+      if (!best) return { ok: false, hint: "Elbows by your sides to start" };
+      return { ok: true, ...best };
+    },
+    live: f => [["Elbow", r0(f.sig) + "°"], ["Upper arm", r0(f.swing) + "°"], ["Arm", f.j[0] === 11 ? "Left" : "Right"]],
+    score(F, c) {
+      const minE = Math.min(...F.map(f => f.sig));
+      const maxS = Math.max(...F.map(f => f.swing));
+      const t = pts(minE, 45, 75), e = pts(c.restMax, 155, 135), s = pts(maxS, 20, 45);
+      const notes = [];
+      if (t < 75) notes.push("Curl higher — squeeze at the top");
+      if (e < 75) notes.push("Straighten your arm fully at the bottom");
+      if (s < 75) notes.push("Keep your elbow pinned, don't swing");
+      return { score: r0(.45 * t + .3 * e + .25 * s), notes, key: `${r0(minE)}° top · ${r0(maxS)}° swing` };
+    }
+  }
+};
+
+/* ---------- state ---------- */
+let cur = "squat", landmarker = null, running = false, src = null, stream = null, facing = "user";
+let lastTs = 0, lastVT = -1, smooth = null, wake = null, voice = true, fails = 0;
+let st = { phase: "rest", frames: [], restMax: 0, startMax: 0, minSig: 999, t0: 0 };
+let reps = [], hist = [];
+
+const status = (t, err) => { $("status").textContent = t; $("status").className = err ? "err" : ""; };
+const hint = t => { if ($("hint").textContent !== t) $("hint").textContent = t; };
+const now = () => src === "file" ? video.currentTime : performance.now() / 1000;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cls = s => s >= 85 ? "" : s >= 70 ? "mid" : "low";
+
+function speak(t) {
+  if (!voice || !("speechSynthesis" in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {}
+}
+
+/* ---------- model ---------- */
+let loading = null;
+function loadModel() { return loading ||= doLoad().catch(e => { loading = null; throw e; }); }
+function hasWebGL() {
+  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
+}
+function netErr(e) {
+  if (/fetch|network|load/i.test(String(e && e.message))) throw new Error("Couldn't download the tracking model. Open this page in Chrome or Safari from its https:// address (an in-app file preview blocks the download and the camera), and check your connection.");
+  throw e;
+}
+async function doLoad() {
+  if (!hasWebGL()) throw new Error("This browser has graphics acceleration (WebGL) turned off, and the body tracker needs it. Turn on hardware acceleration in the browser settings, or try Chrome or Safari.");
+  status("Loading the body-tracking model (about 9 MB, first time only)…");
+  let V = null;
+  for (const u of LIB) { try { V = await import(u); break; } catch (e) {} }
+  if (!V) throw new Error("Couldn't load the tracking library. Open this page in Chrome or Safari from its https:// address (an in-app file preview blocks it), and check your connection.");
+  const PL = V.PoseLandmarker || V.default?.PoseLandmarker, FR = V.FilesetResolver || V.default?.FilesetResolver;
+  const files = await FR.forVisionTasks(WASM).catch(netErr);
+  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numPoses: 1,
+    minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5 });
+  try { landmarker = await PL.createFromOptions(files, opts("GPU")); }
+  catch (e) { landmarker = await PL.createFromOptions(files, opts("CPU")).catch(netErr); }
+  status("");
+}
+
+/* ---------- sources ---------- */
+let busy = false;
+function primeVoice() {  // iOS only lets a page speak after speech starts inside a tap
+  if (!voice || !("speechSynthesis" in window) || primeVoice.done) return;
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance(" ")); primeVoice.done = true; } catch (e) {}
+}
+async function startCam() {
+  primeVoice();
+  if (busy) return;
+  busy = true;
+  try {
+    if (!window.isSecureContext) throw new Error("The camera needs a secure page: open this from an https:// address (for example GitHub Pages).");
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser doesn't give pages camera access. Try Chrome or Safari.");
+    stopAll();
+    $("startCard").hidden = true;
+    status("Asking for camera access…");
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    video.srcObject = stream; video.removeAttribute("src");
+    src = "cam";
+    stage.classList.toggle("mirror", facing === "user");
+    await video.play();
+    await loadModel();
+    $("flipBtn").disabled = false;
+    try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {}
+    speak(EX[cur].name + ". Ready.");
+    run();
+  } catch (e) { status(camError(e), true); if (!src) $("startCard").hidden = false; }
+  finally { busy = false; camLabel(); }
+}
+
+function camError(e) {
+  const m = {
+    NotAllowedError: "Camera access was blocked. Allow the camera for this site in your browser settings, then tap Start camera again.",
+    NotFoundError: "No camera found on this device.",
+    NotReadableError: "The camera is busy — close other apps or tabs that use it, then try again.",
+    OverconstrainedError: "This camera can't be used here. Try Flip camera.",
+    NotSupportedError: "This browser won't share the camera here. Check the camera permission for this site, or try Chrome or Safari."
+  }[e && e.name];
+  return m || (e && e.message) || String(e);
+}
+function camLabel() { $("camBtn").textContent = src === "cam" ? "Stop camera" : "Start camera"; }
+function stopCam() {
+  stopAll(); camLabel();
+  video.srcObject = null; ctx.clearRect(0, 0, cv.width, cv.height); hint("");
+  $("flipBtn").disabled = true; $("startCard").hidden = false; status("");
+}
+async function startFile(file) {
+  primeVoice();
+  if (!file || busy) return;
+  busy = true;
+  try {
+    stopAll();
+    $("startCard").hidden = true;
+    video.srcObject = null;
+    video.src = URL.createObjectURL(file);
+    src = "file";
+    stage.classList.remove("mirror");
+    $("flipBtn").disabled = true;
+    await loadModel();
+    resetSession();
+    video.playbackRate = +$("speed").value;
+    video.currentTime = 0;
+    await video.play();
+    status("Analysing your video…");
+    run();
+  } catch (e) { status(e.message || String(e), true); }
+  finally { busy = false; camLabel(); }
+}
+
+function stopAll() {
+  running = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  if (video.src && video.src.startsWith("blob:")) URL.revokeObjectURL(video.src);
+  try { wake?.release(); } catch (e) {} wake = null;
+  src = null; lastVT = -1;
+}
+
+const fit = () => {
+  if (!video.videoWidth) return;
+  cv.width = video.videoWidth; cv.height = video.videoHeight;
+  stage.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
+};
+video.addEventListener("loadedmetadata", fit);
+video.addEventListener("resize", fit);  // phone rotated: the camera frame changes shape
+video.addEventListener("ended", () => { if (src === "file") { status(`Done — ${reps.filter(r => !r.partial).length} reps found. Pick another video or start the camera.`); speak("Done"); } });
+
+/* ---------- main loop ---------- */
+function run() {
+  if (running) return;
+  running = true;
+  const tick = () => {
+    if (!running) return;
+    if (landmarker && video.readyState >= 2 && !video.paused && video.currentTime !== lastVT) {
+      lastVT = video.currentTime;
+      const ts = Math.max(lastTs + 1, performance.now()); lastTs = ts;
+      try { onPose(landmarker.detectForVideo(video, ts).landmarks?.[0]); fails = 0; }
+      catch (e) {
+        if (++fails >= 10) {  // don't spin on a broken tracker: stop and say so once
+          running = false;
+          status("Body tracking stopped working on this device (" + String(e.message || e).slice(0, 80) + "). Reload the page and try again.", true);
+          return;
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function onPose(lm) {
+  const t = now(), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  if (!lm) { hint("Step into the frame"); push(t, null); lost(t); return; }
+  const P = lm.map(p => ({ x: p.x * W, y: p.y * H, v: p.visibility ?? 1 }));
+  const ex = EX[cur], f = ex.frame(P);
+  drawBody(P, f.ok ? f.j : []);
+  if (!f.ok) { hint(f.hint); push(t, null); smooth = null; lost(t); return; }
+  hint("");
+  smooth = smooth == null ? f.sig : smooth * .5 + f.sig * .5;
+  f.sig = smooth;
+  drawAngle(P[f.j[1]], f.sig);
+  push(t, f.sig);
+  step(f, t);
+  liveOut(f);
+}
+
+/* ---------- rep detection ---------- */
+const idle = () => ({ phase: "rest", frames: [], restMax: 0, startMax: 0, minSig: 999, t0: 0 });
+function lost(t) { if (st.phase === "move" && t - (st.lastSeen || st.t0) > 1.5) st = idle(); }
+function step(f, t) {
+  const ex = EX[cur];
+  if (st.phase === "rest") {
+    st.restMax = Math.max(st.restMax, f.sig);
+    if (f.sig < ex.rest - 15) { st = { ...st, phase: "move", frames: [f], startMax: st.restMax, minSig: f.sig, t0: t }; }
+    return;
+  }
+  st.frames.push(f);
+  st.lastSeen = t;
+  st.minSig = Math.min(st.minSig, f.sig);
+  if (t - st.t0 > 30) { st = { ...idle(), restMax: f.sig }; return; }
+  if (f.sig >= ex.rest) {
+    const dur = t - st.t0;
+    if (st.minSig <= ex.active) addRep(ex.score(st.frames, { restMax: st.startMax, dur }), dur, false, t);
+    else if (st.minSig < ex.partial) addRep({ score: 0, notes: [ex.partialNote], key: `${r0(st.minSig)}° lowest` }, dur, true, t);
+    st = { phase: "rest", frames: [], restMax: f.sig, startMax: 0, minSig: 999, t0: 0 };
+  }
+}
+
+function addRep(res, dur, partial, t) {
+  reps.push({ ...res, dur, partial, ex: cur, t });
+  const good = reps.filter(r => !r.partial && r.ex === cur);
+  $("count").textContent = good.length;
+  $("lastScore").textContent = partial ? "✕" : res.score;
+  const fb = $("feedback");
+  fb.textContent = res.notes[0] || (res.score >= 90 ? "Clean rep — keep it up" : "Good rep");
+  fb.className = res.notes.length ? "warn" : "";
+  const fl = $("flash"); fl.style.borderColor = partial ? "var(--bad)" : res.score >= 85 ? "#fff" : "var(--acc)";
+  fl.classList.add("on"); setTimeout(() => fl.classList.remove("on"), 120);
+  speak(partial ? "No rep" : `${good.length}${res.notes[0] && res.score < 70 ? ". " + res.notes[0].split(" — ")[0] : ""}`);
+  renderChips(); renderTable();
+}
+
+/* ---------- drawing ---------- */
+const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32],[15,19],[16,20]];
+function drawBody(P, j) {
+  const u = Math.max(cv.width, cv.height) / 400, hot = new Set(j);
+  ctx.lineCap = "round";
+  for (const [a, b] of BONES) {
+    if (P[a].v < .3 || P[b].v < .3) continue;
+    const h = hot.has(a) && hot.has(b);
+    ctx.strokeStyle = h ? "#ff4f00" : "rgba(255,255,255,.85)"; ctx.lineWidth = (h ? 2.6 : 1.6) * u;
+    ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y); ctx.stroke();
+  }
+  P.forEach((p, i) => {
+    if (p.v < .3) return;
+    ctx.fillStyle = hot.has(i) ? "#ff4f00" : "#fff";
+    ctx.beginPath(); ctx.arc(p.x, p.y, (i < 11 ? 1.4 : hot.has(i) ? 3.4 : 2.4) * u, 0, 7); ctx.fill();
+  });
+}
+function drawAngle(p, a) {
+  const u = Math.max(cv.width, cv.height) / 400;
+  ctx.save(); ctx.translate(p.x + 8 * u, p.y - 8 * u);
+  if (stage.classList.contains("mirror")) ctx.scale(-1, 1);
+  ctx.font = `800 ${14 * u}px Geist, system-ui, sans-serif`;
+  ctx.textAlign = stage.classList.contains("mirror") ? "right" : "left";
+  ctx.lineWidth = 4 * u; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(r0(a) + "°", 0, 0);
+  ctx.fillStyle = "#fff"; ctx.fillText(r0(a) + "°", 0, 0);
+  ctx.restore();
+}
+
+/* ---------- graph ---------- */
+function push(t, v) { hist.push({ t, v }); while (hist.length && hist[0].t < t - 10) hist.shift(); if (hist.length && hist[hist.length - 1].t < hist[0].t) hist = [{ t, v }]; }
+function drawGraph() {
+  const dpr = devicePixelRatio || 1, w = gcv.clientWidth, h = gcv.clientHeight;
+  if (gcv.width !== w * dpr) { gcv.width = w * dpr; gcv.height = h * dpr; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.body), ink = css.color, line = css.getPropertyValue("--line");
+  const ex = EX[cur], lo = 30, hi = 180, y = v => h - 16 - (v - lo) / (hi - lo) * (h - 24);
+  const tEnd = hist.length ? hist[hist.length - 1].t : 0, x = t => w - (tEnd - t) / 10 * (w - 34);
+  g.font = "12px Geist, system-ui, sans-serif"; g.fillStyle = css.getPropertyValue("--mute");
+  for (const [v, lab] of [[ex.rest, "top"], [ex.active, "rep"]]) {
+    g.strokeStyle = line; g.setLineDash([4, 4]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(34, y(v)); g.lineTo(w, y(v)); g.stroke();
+    g.fillText(lab, 0, y(v) + 4);
+  }
+  g.setLineDash([]);
+  g.strokeStyle = "#ff4f00"; g.lineWidth = 2.5; g.beginPath(); let on = false;
+  for (const p of hist) { if (p.v == null) { on = false; continue; } on ? g.lineTo(x(p.t), y(p.v)) : g.moveTo(x(p.t), y(p.v)); on = true; }
+  g.stroke();
+  g.fillStyle = ink; g.textAlign = "center";
+  for (const r of reps) if (r.ex === cur && r.t > tEnd - 10 && r.t <= tEnd) g.fillText(r.partial ? "✕" : r.score, x(r.t), 12);
+  g.textAlign = "left";
+  requestAnimationFrame(drawGraph);
+}
+
+/* ---------- panel ---------- */
+function liveOut(f) { $("live").innerHTML = EX[cur].live(f).map(([k, v]) => `<div>${esc(k)}<b>${esc(v)}</b></div>`).join(""); }
+function renderChips() {
+  const mine = reps.filter(r => r.ex === cur).slice(-4);
+  const cells = [...mine.map((r, i) => {
+    const n = reps.filter(q => q.ex === cur).indexOf(r) + 1;
+    return `<div class="chip ${r.partial ? "low" : cls(r.score)}${i === mine.length - 1 ? " cur" : ""}">rep ${n}<b>${r.partial ? "✕" : r.score}</b><i><span style="width:${r.partial ? 100 : r.score}%"></span></i></div>`;
+  })];
+  while (cells.length < 4) cells.push(`<div class="chip">rep –<b>–</b><i></i></div>`);
+  $("chips").innerHTML = cells.join("");
+}
+function renderTable() {
+  const done = reps.filter(r => !r.partial);
+  $("sumReps").textContent = done.length;
+  $("sumAvg").textContent = done.length ? r0(done.reduce((s, r) => s + r.score, 0) / done.length) : "–";
+  $("sumBest").textContent = done.length ? Math.max(...done.map(r => r.score)) : "–";
+  if (!reps.length) { $("table").innerHTML = `<p class="empty">Reps you do show up here with their score and what to fix.</p>`; return; }
+  $("table").innerHTML = `<table class="stack"><thead><tr><th>#</th><th>Exercise</th><th>Score</th><th>Measured</th><th>Time</th><th>Fix</th></tr></thead><tbody>${
+    reps.map((r, i) => `<tr><td data-l="#">${i + 1}</td><td data-l="Exercise">${esc(EX[r.ex].name)}</td><td data-l="Score" class="sc" style="color:${r.partial ? "var(--bad)" : r.score >= 85 ? "inherit" : r.score >= 70 ? "var(--acc)" : "var(--bad)"}">${r.partial ? "No rep" : r.score}</td><td data-l="Measured">${esc(r.key)}</td><td data-l="Time">${r.dur.toFixed(1)} s</td><td data-l="Fix">${esc(r.notes.join("; ") || "—")}</td></tr>`).reverse().join("")
+  }</tbody></table>`;
+}
+function resetSession() {
+  reps = []; hist = []; smooth = null; lastSide = null;
+  st = idle();
+  $("count").textContent = "0"; $("lastScore").textContent = "–";
+  $("feedback").textContent = "Waiting for your first rep."; $("feedback").className = "";
+  $("live").innerHTML = ""; renderChips(); renderTable();
+}
+function setEx(k) {
+  cur = k; smooth = null; lastSide = null;
+  st = idle();
+  document.querySelectorAll("#exBar button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ex === k));
+  $("tip").textContent = EX[k].tip;
+  $("graphTitle").textContent = EX[k].sigName + ", last 10 s";
+  $("count").textContent = reps.filter(r => !r.partial && r.ex === k).length;
+  $("lastScore").textContent = "–"; $("live").innerHTML = "";
+  renderChips();
+  try { localStorage.setItem("repcoach-ex", k); } catch (e) {}
+  if (src) speak(EX[k].name);
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll("#exBar button").forEach(b => b.addEventListener("click", () => setEx(b.dataset.ex)));
+$("camBtn").addEventListener("click", () => src === "cam" ? stopCam() : startCam());
+$("camBtn2").addEventListener("click", startCam);
+$("flipBtn").addEventListener("click", () => { facing = facing === "user" ? "environment" : "user"; startCam(); });
+for (const id of ["file", "file2"]) $(id).addEventListener("change", e => { startFile(e.target.files[0]); e.target.value = ""; });
+$("speed").addEventListener("change", () => { if (src === "file") video.playbackRate = +$("speed").value; });
+$("voiceBtn").addEventListener("click", () => {
+  voice = !voice; $("voiceBtn").textContent = "Voice: " + (voice ? "on" : "off"); $("voiceBtn").setAttribute("aria-pressed", voice);
+  try { localStorage.setItem("repcoach-voice", voice ? "1" : "0"); } catch (e) {}
+});
+$("fsBtn").addEventListener("click", async () => {
+  try { document.fullscreenElement ? await document.exitFullscreen() : await stage.requestFullscreen(); }
+  catch (e) { status("Full screen isn't available in this browser.", true); }
+});
+$("resetBtn").addEventListener("click", resetSession);
+$("copyBtn").addEventListener("click", async () => {
+  const done = reps.filter(r => !r.partial);
+  const txt = [`Rep coach — ${new Date().toLocaleDateString()}`, `${done.length} reps, average ${done.length ? r0(done.reduce((s, r) => s + r.score, 0) / done.length) : "–"}/100`,
+    ...reps.map((r, i) => `${i + 1}. ${EX[r.ex].name}: ${r.partial ? "no rep" : r.score + "/100"} (${r.key}, ${r.dur.toFixed(1)} s)${r.notes.length ? " — " + r.notes.join("; ") : ""}`)].join("\n");
+  try { await navigator.clipboard.writeText(txt); $("copyBtn").textContent = "Copied"; setTimeout(() => $("copyBtn").textContent = "Copy results", 1500); }
+  catch (e) { status("Couldn't copy — select the table and copy it by hand.", true); }
+});
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && src === "cam" && (!wake || wake.released)) { try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {} }
+});
+
+try {
+  const k = localStorage.getItem("repcoach-ex"); if (k && EX[k]) setEx(k);
+  if (localStorage.getItem("repcoach-voice") === "0") { voice = false; $("voiceBtn").textContent = "Voice: off"; $("voiceBtn").setAttribute("aria-pressed", "false"); }
+} catch (e) {}
+if (!stage.requestFullscreen) $("fsBtn").hidden = true;
+renderChips();
+requestAnimationFrame(drawGraph);
+}
+</script>
+</body>
+</html>
